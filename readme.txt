@@ -21,7 +21,6 @@ Track your revenue, analyze sales trends, monitor taxonomy performance (such as 
 
 ### Key Features
 * **Modern Overview Dashboard:** A professional KPI grid displaying Total Revenue, Lifetime Revenue, Orders Count, Items Sold, and Average Order Value, alongside an interactive Sales Evolution line chart.
-* **Period-over-Period Comparisons:** Analyze revenue and sales velocity against previous periods or Year-over-Year (YoY) benchmarks.
 * **Real-time Order Data Sync:** Instant data reflection on order placement, updates, status changes, or deletions.
 * **Stock Velocity & Inventory Forecasting:** Smart low-stock alerts, sales velocity metrics, and product margin tracking.
 * **Product & ISBN Analytics:** Detailed product performance metrics with support for ISBN metadata, attributes, and CSV exports.
