@@ -383,7 +383,7 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	transition: font-size 0.2s ease;
+	transition: font-size 0.15s ease-out;
 }
 
 .anfowo-card-trend {

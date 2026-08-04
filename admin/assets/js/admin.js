@@ -51,6 +51,33 @@ jQuery(document).ready(function ($) {
 	});
 
 	/**
+	 * Dynamically adjust KPI card font sizes based on text length and card container width
+	 */
+	function adjustKpiFontSizes() {
+		$('.anfowo-card-value').each(function () {
+			var $this = $(this);
+			var el = this;
+
+			// Reset font-size to 30px to measure max scrollWidth
+			$this.css({
+				'font-size': '30px',
+				'white-space': 'nowrap',
+				'overflow': 'hidden',
+				'text-overflow': 'ellipsis'
+			});
+
+			var currentSize = 30;
+			var minSize = 13;
+
+			// Dynamically scale down font size until it fits within the card container
+			while (el.scrollWidth > el.clientWidth && currentSize > minSize) {
+				currentSize -= 1;
+				$this.css('font-size', currentSize + 'px');
+			}
+		});
+	}
+
+	/**
 	 * Fetch and render dashboard data via AJAX
 	 */
 	function loadDashboardData() {
@@ -72,7 +99,9 @@ jQuery(document).ready(function ($) {
 		$.post(anfowoAdmin.ajax_url, requestData, function (response) {
 			if (response.success) {
 				$container.html(response.data.html);
-				anfowoAutoFitCardValues();
+
+				// Auto-adjust KPI font sizes dynamically for long values
+				adjustKpiFontSizes();
 
 				if (response.data.chart && typeof anfowoCharts !== 'undefined') {
 					var chartId = 'anfowo-main-chart';
@@ -124,36 +153,6 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-adjust font size for KPI card values based on text length to prevent overflow
-	 */
-	function anfowoAutoFitCardValues() {
-		$('.anfowo-card-value').each(function () {
-			var $this = $(this);
-			var text = $.trim($this.text());
-			var len = text.length;
-
-			// Reset font-size style first
-			$this.css('font-size', '');
-
-			if (len > 18) {
-				$this.css('font-size', '14px');
-			} else if (len > 15) {
-				$this.css('font-size', '17px');
-			} else if (len > 12) {
-				$this.css('font-size', '20px');
-			} else if (len > 9) {
-				$this.css('font-size', '23px');
-			} else if (len > 7) {
-				$this.css('font-size', '26px');
-			} else {
-				$this.css('font-size', '30px');
-			}
-		});
-	}
-
-	$(window).on('resize', anfowoAutoFitCardValues);
-
-	/**
 	 * CSV Export Logic
 	 */
 	$('#anfowo-export-csv').on('click', function (e) {
@@ -189,6 +188,9 @@ jQuery(document).ready(function ($) {
 
 		window.location.href = exportUrl;
 	});
+
+	// Trigger dynamic font adjustment on window resize
+	$(window).on('resize', adjustKpiFontSizes);
 
 	if ($container.length) {
 		loadDashboardData();
