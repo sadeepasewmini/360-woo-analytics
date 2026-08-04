@@ -2,28 +2,6 @@ jQuery(document).ready(function ($) {
 
 	var $container = $('#anfowo-dashboard-content');
 
-	/**
-	 * Dynamically adjust font size of KPI card values based on text length
-	 */
-	function adjustKpiFontSizes() {
-		$('.anfowo-card-value').each(function () {
-			var text = $(this).text().trim();
-			var len = text.length;
-
-			if (len > 16) {
-				$(this).css('font-size', '16px');
-			} else if (len > 13) {
-				$(this).css('font-size', '18px');
-			} else if (len > 10) {
-				$(this).css('font-size', '21px');
-			} else if (len > 7) {
-				$(this).css('font-size', '25px');
-			} else {
-				$(this).css('font-size', '30px');
-			}
-		});
-	}
-
 	// Tab Switching Logic
 	$('.anfowo-nav-item').on('click', function (e) {
 		e.preventDefault();
@@ -94,7 +72,7 @@ jQuery(document).ready(function ($) {
 		$.post(anfowoAdmin.ajax_url, requestData, function (response) {
 			if (response.success) {
 				$container.html(response.data.html);
-				adjustKpiFontSizes();
+				anfowoAutoFitCardValues();
 
 				if (response.data.chart && typeof anfowoCharts !== 'undefined') {
 					var chartId = 'anfowo-main-chart';
@@ -146,6 +124,36 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
+	 * Auto-adjust font size for KPI card values based on text length to prevent overflow
+	 */
+	function anfowoAutoFitCardValues() {
+		$('.anfowo-card-value').each(function () {
+			var $this = $(this);
+			var text = $.trim($this.text());
+			var len = text.length;
+
+			// Reset font-size style first
+			$this.css('font-size', '');
+
+			if (len > 18) {
+				$this.css('font-size', '14px');
+			} else if (len > 15) {
+				$this.css('font-size', '17px');
+			} else if (len > 12) {
+				$this.css('font-size', '20px');
+			} else if (len > 9) {
+				$this.css('font-size', '23px');
+			} else if (len > 7) {
+				$this.css('font-size', '26px');
+			} else {
+				$this.css('font-size', '30px');
+			}
+		});
+	}
+
+	$(window).on('resize', anfowoAutoFitCardValues);
+
+	/**
 	 * CSV Export Logic
 	 */
 	$('#anfowo-export-csv').on('click', function (e) {
@@ -184,7 +192,5 @@ jQuery(document).ready(function ($) {
 
 	if ($container.length) {
 		loadDashboardData();
-	} else {
-		adjustKpiFontSizes();
 	}
 });
