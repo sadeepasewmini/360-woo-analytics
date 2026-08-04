@@ -2,6 +2,28 @@ jQuery(document).ready(function ($) {
 
 	var $container = $('#anfowo-dashboard-content');
 
+	/**
+	 * Dynamically adjust font size of KPI card values based on text length
+	 */
+	function adjustKpiFontSizes() {
+		$('.anfowo-card-value').each(function () {
+			var text = $(this).text().trim();
+			var len = text.length;
+
+			if (len > 16) {
+				$(this).css('font-size', '16px');
+			} else if (len > 13) {
+				$(this).css('font-size', '18px');
+			} else if (len > 10) {
+				$(this).css('font-size', '21px');
+			} else if (len > 7) {
+				$(this).css('font-size', '25px');
+			} else {
+				$(this).css('font-size', '30px');
+			}
+		});
+	}
+
 	// Tab Switching Logic
 	$('.anfowo-nav-item').on('click', function (e) {
 		e.preventDefault();
@@ -72,9 +94,7 @@ jQuery(document).ready(function ($) {
 		$.post(anfowoAdmin.ajax_url, requestData, function (response) {
 			if (response.success) {
 				$container.html(response.data.html);
-
-				// Auto-adjust KPI card number font sizes based on digit count
-				adjustKpiCardFontSizes();
+				adjustKpiFontSizes();
 
 				if (response.data.chart && typeof anfowoCharts !== 'undefined') {
 					var chartId = 'anfowo-main-chart';
@@ -126,30 +146,6 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-scale font sizes of KPI Card values when digits/character count increases
-	 */
-	function adjustKpiCardFontSizes() {
-		$('.anfowo-card-value').each(function () {
-			var $el = $(this);
-			var text = $.trim($el.text());
-			var len = text.length;
-
-			// Reset font size
-			$el.css('font-size', '');
-
-			if (len >= 17) {
-				$el.css('font-size', '16px');
-			} else if (len >= 14) {
-				$el.css('font-size', '18px');
-			} else if (len >= 11) {
-				$el.css('font-size', '21px');
-			} else if (len >= 9) {
-				$el.css('font-size', '24px');
-			}
-		});
-	}
-
-	/**
 	 * CSV Export Logic
 	 */
 	$('#anfowo-export-csv').on('click', function (e) {
@@ -188,5 +184,7 @@ jQuery(document).ready(function ($) {
 
 	if ($container.length) {
 		loadDashboardData();
+	} else {
+		adjustKpiFontSizes();
 	}
 });
