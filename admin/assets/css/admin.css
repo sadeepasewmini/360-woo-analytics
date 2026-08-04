@@ -375,15 +375,17 @@
 }
 
 .anfowo-card-value {
-	font-size: 30px;
+	font-size: 28px;
 	font-weight: 800;
 	color: var(--anfowo-text-main);
 	letter-spacing: -0.02em;
-	line-height: 1.2;
+	line-height: 1.25;
 	white-space: nowrap;
 	overflow: hidden;
-	text-overflow: ellipsis;
-	transition: font-size 0.15s ease-out;
+	text-overflow: clip;
+	display: block;
+	width: 100%;
+	max-width: 100%;
 }
 
 .anfowo-card-trend {

@@ -51,31 +51,44 @@ jQuery(document).ready(function ($) {
 	});
 
 	/**
-	 * Dynamically adjust KPI card font sizes based on text length and card container width
+	 * Dynamically adjust font size of KPI card values based on text length and card container width
 	 */
-	function adjustKpiFontSizes() {
+	function autoFitCardValues() {
 		$('.anfowo-card-value').each(function () {
 			var $this = $(this);
-			var el = this;
-
-			// Reset font-size to 30px to measure max scrollWidth
+			
+			// Reset font-size to max base size
+			var maxFontSize = 28;
+			var minFontSize = 11;
 			$this.css({
-				'font-size': '30px',
+				'font-size': maxFontSize + 'px',
 				'white-space': 'nowrap',
+				'display': 'block',
 				'overflow': 'hidden',
-				'text-overflow': 'ellipsis'
+				'text-overflow': 'clip'
 			});
 
-			var currentSize = 30;
-			var minSize = 13;
+			var container = $this.parent();
+			var availableWidth = container.width();
+			if (!availableWidth || availableWidth <= 0) {
+				return;
+			}
 
-			// Dynamically scale down font size until it fits within the card container
-			while (el.scrollWidth > el.clientWidth && currentSize > minSize) {
+			// If text is overflowing availableWidth, decrement font size until full value fits
+			var currentSize = maxFontSize;
+			var maxSafetyAttempts = 20;
+
+			while (($this[0].scrollWidth > availableWidth - 2) && currentSize > minFontSize && maxSafetyAttempts > 0) {
 				currentSize -= 1;
 				$this.css('font-size', currentSize + 'px');
+				maxSafetyAttempts--;
 			}
 		});
 	}
+
+	$(window).on('resize', function () {
+		autoFitCardValues();
+	});
 
 	/**
 	 * Fetch and render dashboard data via AJAX
@@ -99,9 +112,7 @@ jQuery(document).ready(function ($) {
 		$.post(anfowoAdmin.ajax_url, requestData, function (response) {
 			if (response.success) {
 				$container.html(response.data.html);
-
-				// Auto-adjust KPI font sizes dynamically for long values
-				adjustKpiFontSizes();
+				autoFitCardValues();
 
 				if (response.data.chart && typeof anfowoCharts !== 'undefined') {
 					var chartId = 'anfowo-main-chart';
@@ -189,10 +200,9 @@ jQuery(document).ready(function ($) {
 		window.location.href = exportUrl;
 	});
 
-	// Trigger dynamic font adjustment on window resize
-	$(window).on('resize', adjustKpiFontSizes);
-
 	if ($container.length) {
 		loadDashboardData();
+	} else {
+		autoFitCardValues();
 	}
 });
