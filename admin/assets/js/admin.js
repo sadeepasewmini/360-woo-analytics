@@ -124,7 +124,7 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-adjust KPI Card Value Font Sizes to fit strictly on 1 single line
+	 * Auto-adjust KPI Card Value Font Sizes to fit strictly on 1 single line with 100% full number visibility
 	 */
 	function adjustKpiFontSizes() {
 		$('.anfowo-card-value').each(function () {
@@ -135,6 +135,8 @@ jQuery(document).ready(function ($) {
 			$this.css({
 				'white-space': 'nowrap',
 				'display': 'block',
+				'width': '100%',
+				'box-sizing': 'border-box',
 				'letter-spacing': '-0.03em'
 			});
 
@@ -142,25 +144,29 @@ jQuery(document).ready(function ($) {
 
 			var fontSize = 26;
 			if (len >= 24) {
-				fontSize = 13;
+				fontSize = 12;
 			} else if (len >= 20) {
-				fontSize = 15;
+				fontSize = 14;
 			} else if (len >= 16) {
-				fontSize = 17;
+				fontSize = 16;
 			} else if (len >= 12) {
-				fontSize = 20;
+				fontSize = 19;
 			} else if (len >= 9) {
-				fontSize = 23;
+				fontSize = 22;
 			}
 
 			$this.css('font-size', fontSize + 'px');
 
 			var parentCard = $this.closest('.anfowo-card');
-			var availableWidth = parentCard.length ? (parentCard.width() - 48) : $this.parent().width();
+			// Exact inner content width measurement
+			var availableWidth = $this.width();
+			if (!availableWidth || availableWidth < 50) {
+				availableWidth = parentCard.length ? (parentCard.width() - 56) : 150;
+			}
 
-			if (availableWidth > 40) {
+			if (availableWidth > 30) {
 				var el = $this[0];
-				while ((el.scrollWidth > availableWidth) && fontSize > 9) {
+				while ((el.scrollWidth > availableWidth) && fontSize > 8) {
 					fontSize -= 0.5;
 					$this.css('font-size', fontSize + 'px');
 				}
@@ -168,7 +174,9 @@ jQuery(document).ready(function ($) {
 		});
 	}
 
-	$(window).on('resize', adjustKpiFontSizes);
+	$(window).on('resize', function() {
+		adjustKpiFontSizes();
+	});
 
 	/**
 	 * CSV Export Logic
