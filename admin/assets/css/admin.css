@@ -375,18 +375,24 @@
 }
 
 .anfowo-card-value {
-	font-size: 26px;
+	font-size: clamp(12px, 1.6vw, 24px);
 	font-weight: 800;
 	color: var(--anfowo-text-main);
-	letter-spacing: -0.03em;
+	letter-spacing: -0.04em;
 	line-height: 1.1;
 	white-space: nowrap !important;
-	overflow: visible;
-	word-break: keep-all;
+	overflow: visible !important;
+	word-break: keep-all !important;
 	max-width: 100%;
 	width: 100%;
 	box-sizing: border-box;
 	display: block;
+}
+
+.anfowo-card-value * {
+	font-size: inherit !important;
+	letter-spacing: inherit !important;
+	white-space: nowrap !important;
 }
 
 .anfowo-card-trend {

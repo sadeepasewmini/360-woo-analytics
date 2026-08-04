@@ -73,6 +73,8 @@ jQuery(document).ready(function ($) {
 			if (response.success) {
 				$container.html(response.data.html);
 				adjustKpiFontSizes();
+				setTimeout(adjustKpiFontSizes, 30);
+				setTimeout(adjustKpiFontSizes, 150);
 
 				if (response.data.chart && typeof anfowoCharts !== 'undefined') {
 					var chartId = 'anfowo-main-chart';
@@ -137,44 +139,49 @@ jQuery(document).ready(function ($) {
 				'display': 'block',
 				'width': '100%',
 				'box-sizing': 'border-box',
-				'letter-spacing': '-0.03em'
+				'letter-spacing': '-0.04em'
+			});
+
+			$this.find('*').css({
+				'font-size': 'inherit',
+				'letter-spacing': 'inherit',
+				'white-space': 'nowrap'
 			});
 
 			var len = text.length;
 
-			var fontSize = 26;
+			var fontSize = 24;
 			if (len >= 24) {
-				fontSize = 12;
+				fontSize = 11;
 			} else if (len >= 20) {
-				fontSize = 14;
+				fontSize = 13;
 			} else if (len >= 16) {
-				fontSize = 16;
+				fontSize = 15;
 			} else if (len >= 12) {
-				fontSize = 19;
+				fontSize = 18;
 			} else if (len >= 9) {
-				fontSize = 22;
+				fontSize = 21;
 			}
 
 			$this.css('font-size', fontSize + 'px');
+			$this.find('*').css('font-size', 'inherit');
 
 			var parentCard = $this.closest('.anfowo-card');
-			// Exact inner content width measurement
-			var availableWidth = $this.width();
-			if (!availableWidth || availableWidth < 50) {
-				availableWidth = parentCard.length ? (parentCard.width() - 56) : 150;
-			}
+			var cardW = parentCard.length ? parentCard.width() : 0;
+			var availableWidth = (cardW > 60) ? (cardW - 54) : ($this.width() || 150);
 
 			if (availableWidth > 30) {
 				var el = $this[0];
 				while ((el.scrollWidth > availableWidth) && fontSize > 8) {
 					fontSize -= 0.5;
 					$this.css('font-size', fontSize + 'px');
+					$this.find('*').css('font-size', 'inherit');
 				}
 			}
 		});
 	}
 
-	$(window).on('resize', function() {
+	$(window).on('resize orientationchange', function() {
 		adjustKpiFontSizes();
 	});
 
