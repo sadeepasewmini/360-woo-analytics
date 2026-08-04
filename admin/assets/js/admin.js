@@ -126,7 +126,7 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-adjust KPI Card Value Font Sizes: Automatically increases font size up to 32px when space allows
+	 * Auto-adjust KPI Card Value Font Sizes: font size decreases automatically as digits/numbers grow
 	 */
 	function adjustKpiFontSizes() {
 		$('.anfowo-card-value').each(function () {
@@ -139,35 +139,34 @@ jQuery(document).ready(function ($) {
 				'display': 'block',
 				'width': '100%',
 				'box-sizing': 'border-box',
-				'letter-spacing': '-0.03em'
-			});
-
-			$this.find('*').css({
-				'font-size': 'inherit',
-				'letter-spacing': 'inherit',
-				'white-space': 'nowrap'
+				'letter-spacing': '-0.04em'
 			});
 
 			var len = text.length;
 
-			// Start from prominent 32px font size for shorter/normal numbers
-			var fontSize = 32;
-			if (len >= 24) {
+			// Font size decreases as digits/text length increases
+			var fontSize = 28;
+			if (len >= 22) {
+				fontSize = 11;
+			} else if (len >= 18) {
 				fontSize = 13;
-			} else if (len >= 20) {
+			} else if (len >= 15) {
 				fontSize = 15;
-			} else if (len >= 16) {
-				fontSize = 18;
 			} else if (len >= 12) {
-				fontSize = 22;
+				fontSize = 18;
 			} else if (len >= 9) {
-				fontSize = 26;
+				fontSize = 21;
 			} else if (len >= 6) {
-				fontSize = 29;
+				fontSize = 24;
 			}
 
-			$this.css('font-size', fontSize + 'px');
-			$this.find('*').css('font-size', 'inherit');
+			// Apply font-size with !important so it overrides any static CSS
+			$this[0].style.setProperty('font-size', fontSize + 'px', 'important');
+
+			$this.find('*').each(function() {
+				this.style.setProperty('font-size', 'inherit', 'important');
+				this.style.setProperty('white-space', 'nowrap', 'important');
+			});
 
 			var parentCard = $this.closest('.anfowo-card');
 			var cardW = parentCard.length ? parentCard.width() : 0;
@@ -175,17 +174,12 @@ jQuery(document).ready(function ($) {
 
 			if (availableWidth > 30) {
 				var el = $this[0];
-				// Scale down if text exceeds card inner width
-				while ((el.scrollWidth > availableWidth) && fontSize > 9) {
+				while ((el.scrollWidth > availableWidth) && fontSize > 8) {
 					fontSize -= 0.5;
-					$this.css('font-size', fontSize + 'px');
-					$this.find('*').css('font-size', 'inherit');
-				}
-				// Auto-increase font size up to 32px if plenty of space is available
-				while ((el.scrollWidth < (availableWidth - 30)) && fontSize < 32 && len < 12) {
-					fontSize += 0.5;
-					$this.css('font-size', fontSize + 'px');
-					$this.find('*').css('font-size', 'inherit');
+					el.style.setProperty('font-size', fontSize + 'px', 'important');
+					$this.find('*').each(function() {
+						this.style.setProperty('font-size', 'inherit', 'important');
+					});
 				}
 			}
 		});

@@ -27,7 +27,8 @@ class ANFOWO_Enqueue {
 		// Plugin Scripts
 		$charts_ver = file_exists( ANFOWO_PLUGIN_DIR . 'admin/assets/js/charts.js' ) ? filemtime( ANFOWO_PLUGIN_DIR . 'admin/assets/js/charts.js' ) : ANFOWO_VERSION;
 		wp_enqueue_script( 'anfowo-admin-charts', ANFOWO_PLUGIN_URL . 'admin/assets/js/charts.js', array( 'jquery', 'anfowo-chart-js' ), $charts_ver, true );
-		wp_enqueue_script( 'anfowo-admin-script', ANFOWO_PLUGIN_URL . 'admin/assets/js/admin.js', array( 'jquery', 'anfowo-admin-charts' ), ANFOWO_VERSION, true );
+		$js_ver = file_exists( ANFOWO_PLUGIN_DIR . 'admin/assets/js/admin.js' ) ? filemtime( ANFOWO_PLUGIN_DIR . 'admin/assets/js/admin.js' ) : ANFOWO_VERSION;
+		wp_enqueue_script( 'anfowo-admin-script', ANFOWO_PLUGIN_URL . 'admin/assets/js/admin.js', array( 'jquery', 'anfowo-admin-charts' ), $js_ver, true );
 
 		// Localize for AJAX
 		wp_localize_script( 'anfowo-admin-script', 'anfowoAdmin', array(
