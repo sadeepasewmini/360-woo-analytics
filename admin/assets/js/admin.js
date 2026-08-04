@@ -124,36 +124,40 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-adjust KPI Card Value Font Sizes based on text length and card container width
+	 * Auto-adjust KPI Card Value Font Sizes based on text length and container width
 	 */
 	function adjustKpiFontSizes() {
 		$('.anfowo-card-value').each(function () {
 			var $this = $(this);
-			$this.css('font-size', '28px');
-
 			var text = $.trim($this.text());
+			if (!text) return;
+
 			var len = text.length;
 
 			var fontSize = 28;
-			if (len > 18) {
-				fontSize = 14;
-			} else if (len > 15) {
-				fontSize = 16;
-			} else if (len > 12) {
-				fontSize = 19;
-			} else if (len > 9) {
-				fontSize = 22;
-			} else if (len > 7) {
-				fontSize = 25;
+			if (len >= 22) {
+				fontSize = 13;
+			} else if (len >= 18) {
+				fontSize = 15;
+			} else if (len >= 14) {
+				fontSize = 17;
+			} else if (len >= 11) {
+				fontSize = 20;
+			} else if (len >= 8) {
+				fontSize = 23;
 			}
 
-			$this.css('font-size', fontSize + 'px');
+			$this.css({
+				'font-size': fontSize + 'px',
+				'line-height': '1.2'
+			});
 
 			var parentCard = $this.closest('.anfowo-card');
-			var availableWidth = parentCard.length ? (parentCard.width() - 40) : $this.parent().width();
+			var availableWidth = parentCard.length ? (parentCard.width() - 48) : $this.parent().width();
 
 			if (availableWidth > 50) {
-				while (($this[0].scrollWidth > availableWidth) && fontSize > 10) {
+				var el = $this[0];
+				while ((el.scrollWidth > availableWidth) && fontSize > 11) {
 					fontSize -= 1;
 					$this.css('font-size', fontSize + 'px');
 				}

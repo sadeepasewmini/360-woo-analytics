@@ -375,14 +375,14 @@
 }
 
 .anfowo-card-value {
-	font-size: 28px;
+	font-size: 26px;
 	font-weight: 800;
 	color: var(--anfowo-text-main);
 	letter-spacing: -0.02em;
 	line-height: 1.2;
-	white-space: nowrap;
-	overflow: hidden;
-	word-break: keep-all;
+	white-space: normal;
+	word-break: break-word;
+	overflow-wrap: break-word;
 	max-width: 100%;
 	display: block;
 }
