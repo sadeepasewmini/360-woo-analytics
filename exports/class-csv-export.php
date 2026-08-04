@@ -542,55 +542,77 @@ class ANFOWO_CSV_Export {
 				}
 
 				$data[] = array(
-					'Invoice No',
-					'Order Date',
-					'Customer Name',
-					'Phone',
-					'Email',
-					'Address',
+					'Date',
+					'Order Number',
+					'Invoice number',
+					'Shipping Name',
+					'Shipping address',
 					'District',
 					'City',
+					'Receiver\'s Contact',
+					'COD',
 					'Postal Code',
-					'Products',
-					'Quantity',
-					'Original Amount',
-					'Discount Price',
-					'Discount (%)',
-					'Coupon',
-					'Order Amount',
-					'Shipping Fee',
-					'Total',
+					'Email',
+					'Payer\'s Name',
+					'Billing Address',
+					'Books names & Qty',
 					'Payment Method',
 					'Payment Status',
 					'Delivery Method',
-					'Order Status'
+					'Original Amount',
+					'Coupon',
+					'Discount Price',
+					'Shipping Fee',
+					'Total',
 				);
 
 				foreach ( $orders as $order ) {
 					if ( ! is_a( $order, 'WC_Order' ) ) {
 						continue;
 					}
-					$order_id = $order->get_id();
+					$order_id     = $order->get_id();
+					$order_number = $order->get_order_number();
 					
 					// Invoice No: Year-IN-order number pattern
 					$order_date_obj = $order->get_date_created();
-					$year = $order_date_obj ? $order_date_obj->date( 'Y' ) : date( 'Y' );
-					$invoice_no = $year . '-IN-' . $order->get_order_number();
+					$year           = $order_date_obj ? $order_date_obj->date( 'Y' ) : date( 'Y' );
+					$invoice_no     = $year . '-IN-' . $order_number;
 
 					$order_date = $order_date_obj ? $order_date_obj->date_i18n( 'Y-m-d H:i:s' ) : '';
 					
-					$first_name = $order->get_billing_first_name();
-					$last_name  = $order->get_billing_last_name();
-					$customer_name = trim( $first_name . ' ' . $last_name );
-					if ( empty( $customer_name ) ) {
-						$customer_name = 'Guest';
+					// Payer's Name (Billing Name)
+					$billing_first = $order->get_billing_first_name();
+					$billing_last  = $order->get_billing_last_name();
+					$payer_name    = trim( $billing_first . ' ' . $billing_last );
+					if ( empty( $payer_name ) ) {
+						$payer_name = 'Guest';
 					}
 
-					$phone = $order->get_billing_phone();
-					$email = $order->get_billing_email();
-					
-					$billing_address = trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() );
-					$billing_city_val = $order->get_billing_city();
+					// Shipping Name
+					$shipping_first = method_exists( $order, 'get_shipping_first_name' ) ? $order->get_shipping_first_name() : '';
+					$shipping_last  = method_exists( $order, 'get_shipping_last_name' ) ? $order->get_shipping_last_name() : '';
+					$shipping_name  = trim( $shipping_first . ' ' . $shipping_last );
+					if ( empty( $shipping_name ) ) {
+						$shipping_name = $payer_name;
+					}
+
+					$billing_phone = $order->get_billing_phone();
+					$email         = $order->get_billing_email();
+
+					// Receiver's Contact
+					$shipping_phone = method_exists( $order, 'get_shipping_phone' ) ? $order->get_shipping_phone() : '';
+					if ( empty( $shipping_phone ) && method_exists( $order, 'get_meta' ) ) {
+						$shipping_phone = $order->get_meta( '_shipping_phone' );
+					}
+					if ( empty( $shipping_phone ) ) {
+						$shipping_phone = $billing_phone;
+					}
+					if ( empty( $shipping_phone ) ) {
+						$shipping_phone = '-';
+					}
+
+					$billing_address   = trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() );
+					$billing_city_val  = $order->get_billing_city();
 					$billing_state_val = $order->get_billing_state();
 
 					// Resolve WooCommerce state code if defined
@@ -612,8 +634,8 @@ class ANFOWO_CSV_Export {
 
 					// Fallback to shipping city if billing city is empty or identical to resolved state name
 					if ( ( empty( $billing_city_val ) || strcasecmp( $billing_city_val, $billing_state_name ) === 0 ) && method_exists( $order, 'get_shipping_city' ) ) {
-						$shipping_city_temp = $order->get_shipping_city();
-						$shipping_state_val = $order->get_shipping_state();
+						$shipping_city_temp  = $order->get_shipping_city();
+						$shipping_state_val  = $order->get_shipping_state();
 						$shipping_state_name = isset( $states[ $shipping_state_val ] ) ? $states[ $shipping_state_val ] : $shipping_state_val;
 						if ( ! empty( $shipping_city_temp ) && strcasecmp( $shipping_city_temp, $shipping_state_name ) !== 0 ) {
 							$billing_city_val = $shipping_city_temp;
@@ -622,16 +644,16 @@ class ANFOWO_CSV_Export {
 
 					$resolved_billing = self::resolve_lk_district_city( $order->get_billing_country(), $billing_state_val, $billing_city_val, $billing_address );
 					$billing_district = $resolved_billing['district'];
-					$billing_city = $resolved_billing['city'];
+					$billing_city     = $resolved_billing['city'];
 
 					// Resolve Shipping Address
-					$shipping_address = '';
+					$shipping_address  = '';
 					$shipping_district = '';
-					$shipping_city = '';
+					$shipping_city     = '';
 					if ( method_exists( $order, 'get_shipping_address_1' ) ) {
-						$shipping_address = trim( $order->get_shipping_address_1() . ' ' . $order->get_shipping_address_2() );
-						$shipping_city_val = $order->get_shipping_city();
-						$shipping_state_val = $order->get_shipping_state();
+						$shipping_address    = trim( $order->get_shipping_address_1() . ' ' . $order->get_shipping_address_2() );
+						$shipping_city_val   = $order->get_shipping_city();
+						$shipping_state_val  = $order->get_shipping_state();
 						$shipping_state_name = isset( $states[ $shipping_state_val ] ) ? $states[ $shipping_state_val ] : $shipping_state_val;
 
 						// If shipping fields are empty, fallback to billing fields
@@ -646,7 +668,7 @@ class ANFOWO_CSV_Export {
 							}
 							$resolved_shipping = self::resolve_lk_district_city( $order->get_shipping_country(), $shipping_state_val, $shipping_city_val, $shipping_address );
 							$shipping_district = $resolved_shipping['district'];
-							$shipping_city = $resolved_shipping['city'];
+							$shipping_city     = $resolved_shipping['city'];
 						}
 					} else {
 						// Fallback to billing fields
@@ -655,11 +677,11 @@ class ANFOWO_CSV_Export {
 						$shipping_city     = $billing_city;
 					}
 
-					$postal_code = $order->get_billing_postcode();
+					$postal_code = method_exists( $order, 'get_shipping_postcode' ) && $order->get_shipping_postcode() ? $order->get_shipping_postcode() : $order->get_billing_postcode();
 
-					// Products and Quantity formatting
+					// Books names & Qty formatting
 					$product_details = array();
-					$total_qty = 0;
+					$total_qty       = 0;
 					
 					foreach ( $order->get_items() as $item ) {
 						if ( ! is_object( $item ) ) {
@@ -674,7 +696,7 @@ class ANFOWO_CSV_Export {
 						$total_qty += $qty;
 					}
 					
-					$products_str = implode( ', ', $product_details );
+					$books_names_qty = implode( ', ', $product_details );
 					
 					$order_amount = $order->get_subtotal();
 					
@@ -685,7 +707,7 @@ class ANFOWO_CSV_Export {
 							continue;
 						}
 						$product = $item->get_product();
-						$qty = method_exists( $item, 'get_quantity' ) ? $item->get_quantity() : 0;
+						$qty     = method_exists( $item, 'get_quantity' ) ? $item->get_quantity() : 0;
 						if ( $product ) {
 							$regular_price = (float) $product->get_regular_price();
 							if ( $regular_price <= 0 ) {
@@ -698,32 +720,24 @@ class ANFOWO_CSV_Export {
 					}
 
 					$coupon_discount = (float) $order->get_discount_total();
-					$sale_discount = 0.0;
+					$sale_discount   = 0.0;
 					if ( $regular_total > $order_amount ) {
 						$sale_discount = $regular_total - $order_amount;
 					}
 
 					// Total discount price is the sum of coupon discounts and item sale discounts
-					$discount_price = $coupon_discount + $sale_discount;
-
-					// Discount percentage is calculated relative to the regular total
-					$base_for_percentage = $regular_total > 0 ? $regular_total : $order_amount;
-					$discount_percentage = $base_for_percentage > 0 ? ( $discount_price / $base_for_percentage ) * 100 : 0.0;
-
-					$discount_price = round( $discount_price, 2 );
-					$discount_percentage = round( $discount_percentage, 2 ) . '%';
+					$discount_price = round( $coupon_discount + $sale_discount, 2 );
 					
-					$coupons = implode( ', ', $order->get_coupon_codes() );
+					$coupons      = implode( ', ', $order->get_coupon_codes() );
 					$shipping_fee = $order->get_shipping_total();
-					$total = $order->get_total();
+					$total        = $order->get_total();
 					
-					$payment_method = $order->get_payment_method_title();
+					$payment_method    = $order->get_payment_method_title();
 					$payment_method_id = $order->get_payment_method();
-					$status = $order->get_status();
+					$status            = $order->get_status();
 
-					// If it's cash on delivery, set to 'Pending' by default, and 'Paid' after shipment/completion.
-					$is_cod = ( 'cod' === $payment_method_id || stripos( $payment_method, 'cash' ) !== false || stripos( $payment_method, 'cod' ) !== false );
-					// Check if it's a bank transfer
+					// Cash on delivery check
+					$is_cod           = ( 'cod' === $payment_method_id || stripos( $payment_method, 'cash' ) !== false || stripos( $payment_method, 'cod' ) !== false );
 					$is_bank_transfer = ( 'bacs' === $payment_method_id || stripos( $payment_method, 'bank' ) !== false || stripos( $payment_method, 'transfer' ) !== false || stripos( $payment_method, 'deposit' ) !== false );
 
 					if ( $is_cod ) {
@@ -734,7 +748,6 @@ class ANFOWO_CSV_Export {
 							$payment_status = 'Pending';
 						}
 					} elseif ( $is_bank_transfer ) {
-						// Bank Transfer: Paid if status is processing or completed, otherwise Unpaid
 						$paid_statuses = array( 'processing', 'completed' );
 						if ( in_array( $status, $paid_statuses, true ) ) {
 							$payment_status = 'Paid';
@@ -742,37 +755,37 @@ class ANFOWO_CSV_Export {
 							$payment_status = 'Unpaid';
 						}
 					} else {
-						// Card/Online Payments: Paid if processing/completed, otherwise Unpaid
 						$payment_status = $order->is_paid() ? 'Paid' : 'Unpaid';
 					}
 
+					// COD column value logic: Output total amount for COD orders, 0 for paid/prepaid orders
+					$cod_value = $is_cod ? $total : 0;
+
 					$delivery_method = $order->get_shipping_method();
 
-					$order_status = wc_get_order_status_name( $order->get_status() );
-
 					$data[] = array(
-						$invoice_no,
 						$order_date,
-						$customer_name,
-						$phone,
-						$email,
+						$order_number,
+						$invoice_no,
+						$shipping_name,
 						$shipping_address,
 						$shipping_district,
 						$shipping_city,
+						$shipping_phone,
+						$cod_value,
 						$postal_code,
-						$products_str,
-						$total_qty,
-						round( $regular_total, 2 ),
-						$discount_price,
-						$discount_percentage,
-						$coupons,
-						$order_amount,
-						$shipping_fee,
-						$total,
+						$email,
+						$payer_name,
+						$billing_address,
+						$books_names_qty,
 						$payment_method,
 						$payment_status,
 						$delivery_method,
-						$order_status
+						round( $regular_total, 2 ),
+						$coupons,
+						$discount_price,
+						$shipping_fee,
+						$total,
 					);
 				}
 				break;
