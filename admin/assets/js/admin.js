@@ -126,7 +126,8 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-adjust KPI Card Value Font Sizes: font size decreases automatically as digits/numbers grow
+	 * Auto-adjust KPI Card Value Font Sizes dynamically based on number length and container width.
+	 * As numbers get larger (more digits), font size automatically decreases step-by-step to fit.
 	 */
 	function adjustKpiFontSizes() {
 		$('.anfowo-card-value').each(function () {
@@ -135,6 +136,7 @@ jQuery(document).ready(function ($) {
 			if (!text) return;
 
 			$this.css({
+				'font-size': '',
 				'white-space': 'nowrap',
 				'display': 'block',
 				'width': '100%',
@@ -144,28 +146,29 @@ jQuery(document).ready(function ($) {
 
 			var len = text.length;
 
-			// Font size decreases as digits/text length increases
-			var fontSize = 28;
-			if (len >= 22) {
+			// Base font size scaling strictly by number/text length
+			var fontSize = 28; // Small numbers (1-5 chars) -> 28px
+			if (len >= 24) {
 				fontSize = 11;
-			} else if (len >= 18) {
-				fontSize = 13;
-			} else if (len >= 15) {
-				fontSize = 15;
-			} else if (len >= 12) {
-				fontSize = 18;
-			} else if (len >= 9) {
+			} else if (len >= 20) {
+				fontSize = 12.5;
+			} else if (len >= 17) {
+				fontSize = 14;
+			} else if (len >= 14) {
+				fontSize = 16;
+			} else if (len >= 11) {
+				fontSize = 18.5;
+			} else if (len >= 8) {
 				fontSize = 21;
 			} else if (len >= 6) {
 				fontSize = 24;
 			}
 
-			// Apply font-size with !important so it overrides any static CSS
-			$this[0].style.setProperty('font-size', fontSize + 'px', 'important');
-
-			$this.find('*').each(function() {
-				this.style.setProperty('font-size', 'inherit', 'important');
-				this.style.setProperty('white-space', 'nowrap', 'important');
+			$this.css('font-size', fontSize + 'px');
+			$this.find('*').css({
+				'font-size': 'inherit',
+				'letter-spacing': 'inherit',
+				'white-space': 'nowrap'
 			});
 
 			var parentCard = $this.closest('.anfowo-card');
@@ -176,10 +179,8 @@ jQuery(document).ready(function ($) {
 				var el = $this[0];
 				while ((el.scrollWidth > availableWidth) && fontSize > 8) {
 					fontSize -= 0.5;
-					el.style.setProperty('font-size', fontSize + 'px', 'important');
-					$this.find('*').each(function() {
-						this.style.setProperty('font-size', 'inherit', 'important');
-					});
+					$this.css('font-size', fontSize + 'px');
+					$this.find('*').css('font-size', 'inherit');
 				}
 			}
 		});
