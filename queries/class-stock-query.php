@@ -107,21 +107,24 @@ class ANFOWO_Stock_Query {
 			$ref_after[ (int) $r['id'] ] = (int) $r['qty_refunded'];
 		}
 
-		// 3. Fetch all publishers for products
+		// Fetch all publisher taxonomy terms for products in one query
 		$publisher_map = array();
-		$pub_query = "SELECT tr.object_id, t.name as publisher_name
+		$pub_query = "
+			SELECT tr.object_id, t.name as publisher_name
 			FROM {$wpdb->term_relationships} tr
-			JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
+			JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id AND tt.taxonomy LIKE '%publisher%'
 			JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
-			WHERE tt.taxonomy LIKE '%publisher%'";
+		";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$pub_results = $wpdb->get_results( $pub_query, ARRAY_A );
-		foreach ( $pub_results as $pr ) {
-			$obj_id = (int) $pr['object_id'];
-			if ( ! isset( $publisher_map[ $obj_id ] ) ) {
-				$publisher_map[ $obj_id ] = array();
+		if ( ! empty( $pub_results ) ) {
+			foreach ( $pub_results as $pr ) {
+				$obj_id = (int) $pr['object_id'];
+				if ( ! isset( $publisher_map[ $obj_id ] ) ) {
+					$publisher_map[ $obj_id ] = array();
+				}
+				$publisher_map[ $obj_id ][] = $pr['publisher_name'];
 			}
-			$publisher_map[ $obj_id ][] = $pr['publisher_name'];
 		}
 
 		// Fetch ALL published products/variations in one query (no LIMIT).
@@ -129,7 +132,6 @@ class ANFOWO_Stock_Query {
 			pml.product_id,
 			p.post_title as name,
 			p.post_type,
-			p.post_parent,
 			pml.sku,
 			pml.stock_quantity,
 			pml.stock_status,
@@ -199,22 +201,16 @@ class ANFOWO_Stock_Query {
 				$display_name = $row['parent_name'] . ' — ' . $row['name'];
 			}
 
-			// Get publisher name
-			$pub_id = ( 'product_variation' === $row['post_type'] && ! empty( $row['post_parent'] ) ) ? (int) $row['post_parent'] : $pid;
-			$publisher_name = '';
-			if ( ! empty( $publisher_map[ $pub_id ] ) ) {
-				$publisher_name = implode( ', ', $publisher_map[ $pub_id ] );
-			} elseif ( ! empty( $publisher_map[ $pid ] ) ) {
-				$publisher_name = implode( ', ', $publisher_map[ $pid ] );
-			} else {
-				$publisher_name = 'Unassigned';
-			}
+			// Resolve Publisher
+			$parent_id = 'product_variation' === $row['post_type'] ? (int) wp_get_post_parent_id( $pid ) : 0;
+			$pub_names = $publisher_map[ $pid ] ?? ( $parent_id ? ( $publisher_map[ $parent_id ] ?? array() ) : array() );
+			$publisher = ! empty( $pub_names ) ? implode( ', ', array_unique( $pub_names ) ) : __( 'Unassigned', '360-analytics-for-woocommerce' );
 
 			$formatted_results[] = array(
 				'id'              => $pid,
 				'name'            => $display_name,
-				'publisher'       => $publisher_name,
 				'sku'             => ! empty( $row['sku'] ) ? $row['sku'] : '-',
+				'publisher'       => $publisher,
 				'opening_qty'     => $opening_qty,
 				'sold_qty'        => $s_during,
 				'returned_qty'    => $r_during,
@@ -228,8 +224,16 @@ class ANFOWO_Stock_Query {
 			);
 		}
 
-		$publishers_list = array_values( array_unique( array_column( $formatted_results, 'publisher' ) ) );
-		sort( $publishers_list );
+		// Tally publishers
+		$publishers_summary = array();
+		foreach ( $formatted_results as $row ) {
+			$pub = $row['publisher'];
+			if ( ! isset( $publishers_summary[ $pub ] ) ) {
+				$publishers_summary[ $pub ] = 0;
+			}
+			$publishers_summary[ $pub ]++;
+		}
+		ksort( $publishers_summary );
 
 		return array(
 			'summary'    => array(
@@ -237,7 +241,7 @@ class ANFOWO_Stock_Query {
 				'outofstock' => $outofstock_count,
 				'lowstock'   => $lowstock_count,
 			),
-			'publishers' => $publishers_list,
+			'publishers' => $publishers_summary,
 			'table'      => $formatted_results,
 		);
 	}
