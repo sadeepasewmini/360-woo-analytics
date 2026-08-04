@@ -107,11 +107,29 @@ class ANFOWO_Stock_Query {
 			$ref_after[ (int) $r['id'] ] = (int) $r['qty_refunded'];
 		}
 
+		// 3. Fetch all publishers for products
+		$publisher_map = array();
+		$pub_query = "SELECT tr.object_id, t.name as publisher_name
+			FROM {$wpdb->term_relationships} tr
+			JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
+			JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+			WHERE tt.taxonomy LIKE '%publisher%'";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$pub_results = $wpdb->get_results( $pub_query, ARRAY_A );
+		foreach ( $pub_results as $pr ) {
+			$obj_id = (int) $pr['object_id'];
+			if ( ! isset( $publisher_map[ $obj_id ] ) ) {
+				$publisher_map[ $obj_id ] = array();
+			}
+			$publisher_map[ $obj_id ][] = $pr['publisher_name'];
+		}
+
 		// Fetch ALL published products/variations in one query (no LIMIT).
 		$query = "SELECT 
 			pml.product_id,
 			p.post_title as name,
 			p.post_type,
+			p.post_parent,
 			pml.sku,
 			pml.stock_quantity,
 			pml.stock_status,
@@ -181,9 +199,21 @@ class ANFOWO_Stock_Query {
 				$display_name = $row['parent_name'] . ' — ' . $row['name'];
 			}
 
+			// Get publisher name
+			$pub_id = ( 'product_variation' === $row['post_type'] && ! empty( $row['post_parent'] ) ) ? (int) $row['post_parent'] : $pid;
+			$publisher_name = '';
+			if ( ! empty( $publisher_map[ $pub_id ] ) ) {
+				$publisher_name = implode( ', ', $publisher_map[ $pub_id ] );
+			} elseif ( ! empty( $publisher_map[ $pid ] ) ) {
+				$publisher_name = implode( ', ', $publisher_map[ $pid ] );
+			} else {
+				$publisher_name = 'Unassigned';
+			}
+
 			$formatted_results[] = array(
 				'id'              => $pid,
 				'name'            => $display_name,
+				'publisher'       => $publisher_name,
 				'sku'             => ! empty( $row['sku'] ) ? $row['sku'] : '-',
 				'opening_qty'     => $opening_qty,
 				'sold_qty'        => $s_during,
@@ -198,13 +228,17 @@ class ANFOWO_Stock_Query {
 			);
 		}
 
+		$publishers_list = array_values( array_unique( array_column( $formatted_results, 'publisher' ) ) );
+		sort( $publishers_list );
+
 		return array(
-			'summary' => array(
+			'summary'    => array(
 				'instock'    => $instock_count,
 				'outofstock' => $outofstock_count,
 				'lowstock'   => $lowstock_count,
 			),
-			'table'   => $formatted_results,
+			'publishers' => $publishers_list,
+			'table'      => $formatted_results,
 		);
 	}
 }
