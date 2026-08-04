@@ -198,6 +198,9 @@ $badge_map = array(
 		// Switch visible tables
 		$('.anfowo-status-group').css('display', 'none').removeClass('anfowo-group-active');
 		$('.anfowo-status-group[data-group="' + filter + '"]').css('display', 'block').addClass('anfowo-group-active');
+		if (typeof window.adjustKpiFontSizes === 'function') {
+			window.adjustKpiFontSizes();
+		}
 	});
 })(jQuery);
 </script>

@@ -127,7 +127,7 @@ jQuery(document).ready(function ($) {
 
 	/**
 	 * Auto-adjust KPI Card Value Font Sizes dynamically based on number length and container width.
-	 * As numbers get larger (more digits), font size automatically decreases step-by-step to fit.
+	 * As numbers get larger (more digits), font size automatically decreases step-by-step to fit full numbers cleanly.
 	 */
 	function adjustKpiFontSizes() {
 		$('.anfowo-card-value').each(function () {
@@ -141,27 +141,27 @@ jQuery(document).ready(function ($) {
 				'display': 'block',
 				'width': '100%',
 				'box-sizing': 'border-box',
-				'letter-spacing': '-0.04em'
+				'letter-spacing': '-0.03em'
 			});
 
 			var len = text.length;
 
-			// Base font size scaling strictly by number/text length
-			var fontSize = 28; // Small numbers (1-5 chars) -> 28px
+			// Base font size scaling strictly by number/text length for compact presentation
+			var fontSize = 19; // Small numbers (1-5 chars) -> 19px
 			if (len >= 24) {
-				fontSize = 11;
-			} else if (len >= 20) {
+				fontSize = 9.5;
+			} else if (len >= 21) {
+				fontSize = 10.5;
+			} else if (len >= 18) {
+				fontSize = 11.5;
+			} else if (len >= 15) {
 				fontSize = 12.5;
-			} else if (len >= 17) {
+			} else if (len >= 12) {
 				fontSize = 14;
-			} else if (len >= 14) {
-				fontSize = 16;
-			} else if (len >= 11) {
-				fontSize = 18.5;
-			} else if (len >= 8) {
-				fontSize = 21;
+			} else if (len >= 9) {
+				fontSize = 15.5;
 			} else if (len >= 6) {
-				fontSize = 24;
+				fontSize = 17;
 			}
 
 			$this.css('font-size', fontSize + 'px');
@@ -173,11 +173,12 @@ jQuery(document).ready(function ($) {
 
 			var parentCard = $this.closest('.anfowo-card');
 			var cardW = parentCard.length ? parentCard.width() : 0;
-			var availableWidth = (cardW > 60) ? (cardW - 54) : ($this.width() || 150);
+			// Use content width minus a small safety buffer (8px) for breathing space
+			var availableWidth = (cardW > 30) ? (cardW - 8) : ($this.width() || 150);
 
 			if (availableWidth > 30) {
 				var el = $this[0];
-				while ((el.scrollWidth > availableWidth) && fontSize > 8) {
+				while ((el.scrollWidth > availableWidth) && fontSize > 6) {
 					fontSize -= 0.5;
 					$this.css('font-size', fontSize + 'px');
 					$this.find('*').css('font-size', 'inherit');
@@ -185,6 +186,8 @@ jQuery(document).ready(function ($) {
 			}
 		});
 	}
+
+	window.adjustKpiFontSizes = adjustKpiFontSizes;
 
 	$(window).on('resize orientationchange', function() {
 		adjustKpiFontSizes();

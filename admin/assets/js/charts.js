@@ -4,40 +4,8 @@ var anfowoCharts = (function ($) {
 	var percentageDataLabelsPlugin = {
 		id: 'percentageDataLabelsPlugin',
 		afterDatasetsDraw: function (chart) {
-			// Only show percentage data labels on the taxonomy pie chart
-			if (!chart.canvas || chart.canvas.id !== 'anfowo-taxonomy-chart') return;
-
-			var type = chart.config.type;
-			if (type !== 'pie') return;
-
-			var ctx = chart.ctx;
-			var dataset = chart.data.datasets[0];
-			if (!dataset || !dataset.data || !dataset.data.length) return;
-
-			var total = dataset.data.reduce(function (acc, val) {
-				return acc + (parseFloat(val) || 0);
-			}, 0);
-
-			if (total <= 0) return;
-
-			var meta = chart.getDatasetMeta(0);
-			ctx.save();
-			ctx.font = '600 11px Inter, sans-serif';
-			ctx.textAlign = 'center';
-
-			meta.data.forEach(function (element, index) {
-				var val = parseFloat(dataset.data[index]) || 0;
-				if (val === 0) return;
-				var pct = ((val / total) * 100).toFixed(1) + '%';
-
-				if (typeof element.tooltipPosition === 'function') {
-					var pos = element.tooltipPosition();
-					ctx.fillStyle = '#ffffff';
-					ctx.textBaseline = 'middle';
-					ctx.fillText(pct, pos.x, pos.y);
-				}
-			});
-			ctx.restore();
+			// Percentage numbers removed from taxonomy pie chart as requested
+			return;
 		}
 	};
 
@@ -108,19 +76,6 @@ var anfowoCharts = (function ($) {
 									label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'LKR' }).format(value);
 								}
 
-								// Add percentage calculation ONLY for taxonomy chart
-								if (canvasId === 'anfowo-taxonomy-chart') {
-									var dataset = context.dataset;
-									if (dataset && dataset.data && dataset.data.length > 0) {
-										var total = dataset.data.reduce(function (acc, val) {
-											return acc + (parseFloat(val) || 0);
-										}, 0);
-										if (total > 0) {
-											var pct = ((value / total) * 100).toFixed(1);
-											label += ' (' + pct + '%)';
-										}
-									}
-								}
 							}
 							return label;
 						}
