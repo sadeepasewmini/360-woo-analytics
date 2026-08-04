@@ -51,46 +51,6 @@ jQuery(document).ready(function ($) {
 	});
 
 	/**
-	 * Dynamically adjust font size of KPI card values based on text length and card container width
-	 */
-	function autoFitCardValues() {
-		$('.anfowo-card-value').each(function () {
-			var $this = $(this);
-			
-			// Reset font-size to max base size
-			var maxFontSize = 28;
-			var minFontSize = 11;
-			$this.css({
-				'font-size': maxFontSize + 'px',
-				'white-space': 'nowrap',
-				'display': 'block',
-				'overflow': 'hidden',
-				'text-overflow': 'clip'
-			});
-
-			var container = $this.parent();
-			var availableWidth = container.width();
-			if (!availableWidth || availableWidth <= 0) {
-				return;
-			}
-
-			// If text is overflowing availableWidth, decrement font size until full value fits
-			var currentSize = maxFontSize;
-			var maxSafetyAttempts = 20;
-
-			while (($this[0].scrollWidth > availableWidth - 2) && currentSize > minFontSize && maxSafetyAttempts > 0) {
-				currentSize -= 1;
-				$this.css('font-size', currentSize + 'px');
-				maxSafetyAttempts--;
-			}
-		});
-	}
-
-	$(window).on('resize', function () {
-		autoFitCardValues();
-	});
-
-	/**
 	 * Fetch and render dashboard data via AJAX
 	 */
 	function loadDashboardData() {
@@ -112,7 +72,7 @@ jQuery(document).ready(function ($) {
 		$.post(anfowoAdmin.ajax_url, requestData, function (response) {
 			if (response.success) {
 				$container.html(response.data.html);
-				autoFitCardValues();
+				adjustKpiFontSizes();
 
 				if (response.data.chart && typeof anfowoCharts !== 'undefined') {
 					var chartId = 'anfowo-main-chart';
@@ -164,6 +124,46 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
+	 * Auto-adjust KPI Card Value Font Sizes based on text length and card container width
+	 */
+	function adjustKpiFontSizes() {
+		$('.anfowo-card-value').each(function () {
+			var $this = $(this);
+			$this.css('font-size', '28px');
+
+			var text = $.trim($this.text());
+			var len = text.length;
+
+			var fontSize = 28;
+			if (len > 18) {
+				fontSize = 14;
+			} else if (len > 15) {
+				fontSize = 16;
+			} else if (len > 12) {
+				fontSize = 19;
+			} else if (len > 9) {
+				fontSize = 22;
+			} else if (len > 7) {
+				fontSize = 25;
+			}
+
+			$this.css('font-size', fontSize + 'px');
+
+			var parentCard = $this.closest('.anfowo-card');
+			var availableWidth = parentCard.length ? (parentCard.width() - 40) : $this.parent().width();
+
+			if (availableWidth > 50) {
+				while (($this[0].scrollWidth > availableWidth) && fontSize > 10) {
+					fontSize -= 1;
+					$this.css('font-size', fontSize + 'px');
+				}
+			}
+		});
+	}
+
+	$(window).on('resize', adjustKpiFontSizes);
+
+	/**
 	 * CSV Export Logic
 	 */
 	$('#anfowo-export-csv').on('click', function (e) {
@@ -203,6 +203,6 @@ jQuery(document).ready(function ($) {
 	if ($container.length) {
 		loadDashboardData();
 	} else {
-		autoFitCardValues();
+		adjustKpiFontSizes();
 	}
 });

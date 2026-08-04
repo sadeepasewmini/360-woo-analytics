@@ -67,7 +67,7 @@ if ( ! empty( $data['taxonomies']['table'] ) ) {
 				<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
 			</div>
 		</div>
-		<div class="anfowo-card-value" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 8px;">
+		<div class="anfowo-card-value" style="font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 8px;">
 			<?php echo esc_html( $top_term_name ); ?>
 		</div>
 		<div class="anfowo-card-subtitle" style="font-size: 12px; color: var(--anfowo-text-muted); margin-top: 4px;">

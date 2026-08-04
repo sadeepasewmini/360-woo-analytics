@@ -379,13 +379,12 @@
 	font-weight: 800;
 	color: var(--anfowo-text-main);
 	letter-spacing: -0.02em;
-	line-height: 1.25;
+	line-height: 1.2;
 	white-space: nowrap;
 	overflow: hidden;
-	text-overflow: clip;
-	display: block;
-	width: 100%;
+	word-break: keep-all;
 	max-width: 100%;
+	display: block;
 }
 
 .anfowo-card-trend {
