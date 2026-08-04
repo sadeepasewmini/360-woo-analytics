@@ -126,7 +126,7 @@ jQuery(document).ready(function ($) {
 	}
 
 	/**
-	 * Auto-adjust KPI Card Value Font Sizes to fit strictly on 1 single line with 100% full number visibility
+	 * Auto-adjust KPI Card Value Font Sizes: Automatically increases font size up to 32px when space allows
 	 */
 	function adjustKpiFontSizes() {
 		$('.anfowo-card-value').each(function () {
@@ -139,7 +139,7 @@ jQuery(document).ready(function ($) {
 				'display': 'block',
 				'width': '100%',
 				'box-sizing': 'border-box',
-				'letter-spacing': '-0.04em'
+				'letter-spacing': '-0.03em'
 			});
 
 			$this.find('*').css({
@@ -150,17 +150,20 @@ jQuery(document).ready(function ($) {
 
 			var len = text.length;
 
-			var fontSize = 24;
+			// Start from prominent 32px font size for shorter/normal numbers
+			var fontSize = 32;
 			if (len >= 24) {
-				fontSize = 11;
-			} else if (len >= 20) {
 				fontSize = 13;
-			} else if (len >= 16) {
+			} else if (len >= 20) {
 				fontSize = 15;
-			} else if (len >= 12) {
+			} else if (len >= 16) {
 				fontSize = 18;
+			} else if (len >= 12) {
+				fontSize = 22;
 			} else if (len >= 9) {
-				fontSize = 21;
+				fontSize = 26;
+			} else if (len >= 6) {
+				fontSize = 29;
 			}
 
 			$this.css('font-size', fontSize + 'px');
@@ -172,8 +175,15 @@ jQuery(document).ready(function ($) {
 
 			if (availableWidth > 30) {
 				var el = $this[0];
-				while ((el.scrollWidth > availableWidth) && fontSize > 8) {
+				// Scale down if text exceeds card inner width
+				while ((el.scrollWidth > availableWidth) && fontSize > 9) {
 					fontSize -= 0.5;
+					$this.css('font-size', fontSize + 'px');
+					$this.find('*').css('font-size', 'inherit');
+				}
+				// Auto-increase font size up to 32px if plenty of space is available
+				while ((el.scrollWidth < (availableWidth - 30)) && fontSize < 32 && len < 12) {
+					fontSize += 0.5;
 					$this.css('font-size', fontSize + 'px');
 					$this.find('*').css('font-size', 'inherit');
 				}
