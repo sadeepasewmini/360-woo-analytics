@@ -260,7 +260,7 @@
 .anfowo-card {
 	position: relative;
 	background: #ffffff;
-	padding: 22px 24px 22px 24px;
+	padding: 20px;
 	border-radius: var(--anfowo-radius-lg);
 	border: 1px solid var(--anfowo-border);
 	border-left: 6px solid #4f46e5;
@@ -375,19 +375,18 @@
 }
 
 .anfowo-card-value {
-	font-size: 19px;
-	font-weight: 700;
+	font-size: 18px !important;
+	font-weight: 700 !important;
 	color: var(--anfowo-text-main);
-	letter-spacing: -0.04em;
-	line-height: 1.1;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
 	white-space: nowrap !important;
-	overflow: visible !important;
+	overflow: visible;
 	word-break: keep-all !important;
 	max-width: 100%;
 	width: 100%;
 	box-sizing: border-box;
 	display: block;
-	transition: font-size 0.15s ease-out;
 }
 
 .anfowo-card-value * {
