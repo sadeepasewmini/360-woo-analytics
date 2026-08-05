@@ -71,82 +71,31 @@ class ANFOWO_CSV_Export {
 
 				$data[] = array(
 					'Product Name',
-					'ISBN',
-					'SKU',
-					'Publisher',
-					'Author',
-					'Translator',
-					'Category',
-					'Selling Price',
-					'Cost Price',
-					'Orders',
-					'Qty Sold',
-					'Revenue',
-					'Discount',
+					'Author Name',
+					'Translator Name',
+					'Publisher Name',
+					'Items Sold',
 					'Net Revenue',
-					'Current Stock',
-					'Upload Date',
-					'Status'
+					'Category',
 				);
 
 				foreach ( $products as $row ) {
-					$pid = $row['product_id'];
-					$isbn = self::get_product_isbn( $pid );
-					$sku = ! empty( $row['sku'] ) ? $row['sku'] : '-';
-					$publisher = self::get_product_terms_by_type( $pid, 'publisher' );
-					$author = self::get_product_terms_by_type( $pid, 'author' );
+					$pid        = $row['product_id'];
+					$author     = self::get_product_terms_by_type( $pid, 'author' );
 					$translator = self::get_product_terms_by_type( $pid, 'translator' );
+					$publisher  = self::get_product_terms_by_type( $pid, 'publisher' );
 					$categories = implode( ', ', wp_get_post_terms( $pid, 'product_cat', array( 'fields' => 'names' ) ) );
-					$cost_price = get_post_meta( $pid, '_cost_price', true ) ?: get_post_meta( $pid, '_wc_cog_cost', true ) ?: get_post_meta( $pid, 'cost_price', true );
-					if ( empty( $cost_price ) ) {
-						$cost_price = '';
-					}
-					
-					$current_stock = $row['stock_qty'] !== null ? $row['stock_qty'] : 'Unlimited';
-					
-					// Status mapping: Active / Draft / Out of Stock
-					$status = 'Active';
-					if ( $row['post_status'] === 'draft' ) {
-						$status = 'Draft';
-					} elseif ( $row['stock_status'] === 'outofstock' ) {
-						$status = 'Out of Stock';
-					}
-
-					$product_obj   = wc_get_product( $pid );
-					$regular_price = $product_obj ? (float) $product_obj->get_regular_price() : 0.0;
-					if ( $regular_price <= 0 && $product_obj ) {
-						$regular_price = (float) $product_obj->get_price();
-					}
-
-					$qty_sold    = (int) $row['qty_sold'];
+					$qty_sold   = (int) $row['qty_sold'];
 					$net_revenue = (float) $row['net_revenue'];
-
-					if ( $regular_price > 0 && $qty_sold > 0 ) {
-						$gross_revenue = round( $regular_price * $qty_sold, 2 );
-						$discount      = max( 0, round( $gross_revenue - $net_revenue, 2 ) );
-					} else {
-						$gross_revenue = (float) $row['gross_revenue'];
-						$discount      = (float) $row['discount'];
-					}
 
 					$data[] = array(
 						$row['name'],
-						$isbn,
-						$sku,
-						$publisher,
 						$author,
 						$translator,
-						$categories,
-						$row['price'],
-						$cost_price,
-						$row['orders_count'],
+						$publisher,
 						$qty_sold,
-						$gross_revenue,
-						$discount,
 						$net_revenue,
-						$current_stock,
-						$row['upload_date'],
-						$status
+						$categories,
 					);
 				}
 				break;
