@@ -69,19 +69,26 @@ $badge_map = array(
 	<?php endforeach; ?>
 </div>
 
-<!-- Status Filter Tabs -->
-<div class="anfowo-order-filter-bar" style="margin: 32px 32px 0 32px; display: flex; gap: 8px; flex-wrap: wrap; background: #fff; padding: 10px; border-radius: var(--anfowo-radius-lg); border: 1px solid var(--anfowo-border); box-shadow: var(--anfowo-shadow-sm);">
-	<button class="anfowo-order-filter-btn active" data-filter="all" style="background: var(--anfowo-primary-light); color: var(--anfowo-primary); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-		<?php esc_html_e( 'All Orders', '360-analytics-for-woocommerce' ); ?>
-		<span style="background: rgba(79, 70, 229, 0.15); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( $total_orders ); ?></span>
-	</button>
-
-	<?php foreach ( $summary as $sc => $sdata ) : ?>
-		<button class="anfowo-order-filter-btn" data-filter="<?php echo esc_attr( $sc ); ?>" style="background: transparent; color: var(--anfowo-text-muted); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-			<?php echo esc_html( $sdata['label'] ); ?>
-			<span style="background: rgba(0, 0, 0, 0.05); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( $sdata['count'] ); ?></span>
+<!-- Status Filter Bar & Instant Search -->
+<div class="anfowo-order-filter-bar" style="margin: 32px 32px 0 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff; padding: 12px 16px; border-radius: var(--anfowo-radius-lg); border: 1px solid var(--anfowo-border); box-shadow: var(--anfowo-shadow-sm);">
+	<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+		<button class="anfowo-order-filter-btn active" data-filter="all" style="background: var(--anfowo-primary-light); color: var(--anfowo-primary); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+			<?php esc_html_e( 'All Orders', '360-analytics-for-woocommerce' ); ?>
+			<span style="background: rgba(79, 70, 229, 0.15); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( $total_orders ); ?></span>
 		</button>
-	<?php endforeach; ?>
+
+		<?php foreach ( $summary as $sc => $sdata ) : ?>
+			<button class="anfowo-order-filter-btn" data-filter="<?php echo esc_attr( $sc ); ?>" style="background: transparent; color: var(--anfowo-text-muted); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+				<?php echo esc_html( $sdata['label'] ); ?>
+				<span style="background: rgba(0, 0, 0, 0.05); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( $sdata['count'] ); ?></span>
+			</button>
+		<?php endforeach; ?>
+	</div>
+
+	<div class="anfowo-search-box">
+		<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+		<input type="text" id="anfowo-orders-search" class="anfowo-search-input" placeholder="<?php esc_attr_e( 'Search by ID, customer, email, country...', '360-analytics-for-woocommerce' ); ?>">
+	</div>
 </div>
 
 <!-- Orders Table -->
@@ -110,8 +117,9 @@ $badge_map = array(
 				<tbody>
 					<?php foreach ( $orders as $order ) :
 						$badge_class = $badge_map[ $order['status_class'] ] ?? 'badge-completed';
+						$search_data = $order['id'] . ' ' . $order['customer_name'] . ' ' . $order['customer_email'] . ' ' . $order['billing_country'];
 					?>
-						<tr>
+						<tr data-search="<?php echo esc_attr( strtolower( $search_data ) ); ?>">
 							<td><strong style="color: var(--anfowo-primary);">#<?php echo esc_html( $order['id'] ); ?></strong></td>
 							<td>
 								<div style="font-weight: 600; color: var(--anfowo-text-main);"><?php echo esc_html( $order['customer_name'] ); ?></div>
@@ -144,8 +152,10 @@ $badge_map = array(
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ( $group_orders as $order ) : ?>
-							<tr>
+						<?php foreach ( $group_orders as $order ) :
+							$search_data = $order['id'] . ' ' . $order['customer_name'] . ' ' . $order['customer_email'] . ' ' . $order['billing_country'];
+						?>
+							<tr data-search="<?php echo esc_attr( strtolower( $search_data ) ); ?>">
 								<td><strong style="color: var(--anfowo-primary);">#<?php echo esc_html( $order['id'] ); ?></strong></td>
 								<td>
 									<div style="font-weight: 600; color: var(--anfowo-text-main);"><?php echo esc_html( $order['customer_name'] ); ?></div>
@@ -169,12 +179,24 @@ $badge_map = array(
 
 <script>
 (function($) {
+	function applyOrdersSearch() {
+		var q = $('#anfowo-orders-search').val().toLowerCase().trim();
+		var $visibleRows = $('.anfowo-status-group:visible tbody tr');
+
+		$visibleRows.each(function() {
+			var searchData = $(this).data('search') ? $(this).data('search').toString().toLowerCase() : '';
+			if (!q || searchData.indexOf(q) !== -1) {
+				$(this).show();
+			} else {
+				$(this).hide();
+			}
+		});
+	}
+
 	$(document).off('click', '.anfowo-order-filter-btn').on('click', '.anfowo-order-filter-btn', function() {
-		// Update active class
 		$('.anfowo-order-filter-btn').removeClass('active');
 		$(this).addClass('active');
 
-		// Update buttons styling
 		$('.anfowo-order-filter-btn').css({
 			'background': 'transparent',
 			'color': 'var(--anfowo-text-muted)',
@@ -195,12 +217,13 @@ $badge_map = array(
 
 		var filter = $(this).data('filter');
 
-		// Switch visible tables
 		$('.anfowo-status-group').css('display', 'none').removeClass('anfowo-group-active');
 		$('.anfowo-status-group[data-group="' + filter + '"]').css('display', 'block').addClass('anfowo-group-active');
-		if (typeof window.adjustKpiFontSizes === 'function') {
-			window.adjustKpiFontSizes();
-		}
+		
+		applyOrdersSearch();
 	});
+
+	$(document).off('input', '#anfowo-orders-search').on('input', '#anfowo-orders-search', applyOrdersSearch);
 })(jQuery);
 </script>
+

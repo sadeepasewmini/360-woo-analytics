@@ -89,17 +89,24 @@ $taxonomies_list = array(
 	'tags'       => __( 'Tags', '360-analytics-for-woocommerce' ),
 );
 ?>
-<div class="anfowo-tax-filter-bar" style="margin: 32px 32px 0 32px; display: flex; gap: 8px; flex-wrap: wrap; background: #fff; padding: 10px; border-radius: var(--anfowo-radius-lg); border: 1px solid var(--anfowo-border); box-shadow: var(--anfowo-shadow-sm);">
-	<?php foreach ( $taxonomies_list as $tax_key => $tax_label ) : 
-		$is_active = ( $current_tax === $tax_key );
-		$btn_bg = $is_active ? 'var(--anfowo-primary-light)' : 'transparent';
-		$btn_color = $is_active ? 'var(--anfowo-primary)' : 'var(--anfowo-text-muted)';
-		$font_wt = $is_active ? '600' : '500';
-	?>
-		<button class="anfowo-tax-nav-item <?php echo $is_active ? 'active' : ''; ?>" data-taxonomy="<?php echo esc_attr( $tax_key ); ?>" style="background: <?php echo $btn_bg; ?>; color: <?php echo $btn_color; ?>; border: none; padding: 8px 16px; border-radius: 8px; font-weight: <?php echo $font_wt; ?>; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-			<?php echo esc_html( $tax_label ); ?>
-		</button>
-	<?php endforeach; ?>
+<div class="anfowo-tax-filter-bar" style="margin: 32px 32px 0 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff; padding: 12px 16px; border-radius: var(--anfowo-radius-lg); border: 1px solid var(--anfowo-border); box-shadow: var(--anfowo-shadow-sm);">
+	<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+		<?php foreach ( $taxonomies_list as $tax_key => $tax_label ) : 
+			$is_active = ( $current_tax === $tax_key );
+			$btn_bg = $is_active ? 'var(--anfowo-primary-light)' : 'transparent';
+			$btn_color = $is_active ? 'var(--anfowo-primary)' : 'var(--anfowo-text-muted)';
+			$font_wt = $is_active ? '600' : '500';
+		?>
+			<button class="anfowo-tax-nav-item <?php echo $is_active ? 'active' : ''; ?>" data-taxonomy="<?php echo esc_attr( $tax_key ); ?>" style="background: <?php echo $btn_bg; ?>; color: <?php echo $btn_color; ?>; border: none; padding: 8px 16px; border-radius: 8px; font-weight: <?php echo $font_wt; ?>; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+				<?php echo esc_html( $tax_label ); ?>
+			</button>
+		<?php endforeach; ?>
+	</div>
+
+	<div class="anfowo-search-box">
+		<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+		<input type="text" id="anfowo-taxonomy-search" class="anfowo-search-input" placeholder="<?php esc_attr_e( 'Search taxonomy terms...', '360-analytics-for-woocommerce' ); ?>">
+	</div>
 </div>
 
 <div class="anfowo-chart-section">
@@ -172,14 +179,14 @@ $taxonomies_list = array(
 			if ( ! empty( $data['taxonomies']['table'] ) ) {
 				foreach ( $data['taxonomies']['table'] as $tax ) {
 					?>
-					<tr>
+					<tr data-term="<?php echo esc_attr( strtolower( $tax['name'] ) ); ?>">
 						<td style="font-weight: 600;">
 							<?php echo esc_html( $tax['name'] ); ?>
 						</td>
-						<td style="font-weight: 500;"><?php echo esc_html( $tax['items_sold'] ); ?></td>
+						<td style="font-weight: 500;"><?php echo esc_html( number_format_i18n( $tax['items_sold'] ) ); ?></td>
 						<td style="font-weight: 600; color: var(--anfowo-text-main);"><?php echo esc_html( ANFOWO_Helper::format_currency( $tax['revenue'] ) ); ?></td>
 						<?php if ( $current_tax === 'publishers' ) : ?>
-							<td style="font-weight: 500;"><?php echo isset( $tax['stock'] ) ? esc_html( $tax['stock'] ) : 0; ?></td>
+							<td style="font-weight: 500;"><?php echo isset( $tax['stock'] ) ? esc_html( number_format_i18n( $tax['stock'] ) ) : 0; ?></td>
 						<?php endif; ?>
 					</tr>
 					<?php
@@ -195,3 +202,20 @@ $taxonomies_list = array(
 		</tbody>
 	</table>
 </div>
+
+<script>
+(function($) {
+	$(document).off('input', '#anfowo-taxonomy-search').on('input', '#anfowo-taxonomy-search', function() {
+		var q = $(this).val().toLowerCase().trim();
+		$('#anfowo-taxonomy-table tbody tr[data-term]').each(function() {
+			var term = $(this).data('term') || '';
+			if (!q || term.indexOf(q) !== -1) {
+				$(this).show();
+			} else {
+				$(this).hide();
+			}
+		});
+	});
+})(jQuery);
+</script>
+

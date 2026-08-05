@@ -6,9 +6,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 $summary = $data['summary'] ?? array();
 ?>
 
+<div class="anfowo-filter-toolbar">
+	<div class="anfowo-filter-group">
+		<strong style="font-size: 14px; color: var(--anfowo-text-main); display: flex; align-items: center; gap: 8px;">
+			<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+			<?php esc_html_e( 'Overview Performance Summary', '360-analytics-for-woocommerce' ); ?>
+		</strong>
+	</div>
+	<div class="anfowo-filter-group">
+		<div class="anfowo-search-box">
+			<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+			<input type="text" id="anfowo-overview-search" class="anfowo-search-input" placeholder="<?php esc_attr_e( 'Search overview metrics...', '360-analytics-for-woocommerce' ); ?>">
+		</div>
+	</div>
+</div>
+
 <div class="anfowo-grid">
 	<!-- Revenue Card -->
-	<div class="anfowo-card">
+	<div class="anfowo-card" data-title="<?php esc_attr_e( 'Total Revenue Lifetime', '360-analytics-for-woocommerce' ); ?>">
 		<div class="anfowo-card-header">
 			<span class="anfowo-card-title"><?php esc_html_e( 'Total Revenue', '360-analytics-for-woocommerce' ); ?></span>
 			<div class="anfowo-card-icon" style="background: rgba(79, 70, 229, 0.1); color: #4f46e5;">
@@ -32,7 +47,7 @@ $summary = $data['summary'] ?? array();
 	</div>
 
 	<!-- Orders Card -->
-	<div class="anfowo-card">
+	<div class="anfowo-card" data-title="<?php esc_attr_e( 'Orders Count', '360-analytics-for-woocommerce' ); ?>">
 		<div class="anfowo-card-header">
 			<span class="anfowo-card-title"><?php esc_html_e( 'Orders Count', '360-analytics-for-woocommerce' ); ?></span>
 			<div class="anfowo-card-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
@@ -45,7 +60,7 @@ $summary = $data['summary'] ?? array();
 	</div>
 
 	<!-- Items Sold Card -->
-	<div class="anfowo-card">
+	<div class="anfowo-card" data-title="<?php esc_attr_e( 'Items Sold Quantity', '360-analytics-for-woocommerce' ); ?>">
 		<div class="anfowo-card-header">
 			<span class="anfowo-card-title"><?php esc_html_e( 'Items Sold', '360-analytics-for-woocommerce' ); ?></span>
 			<div class="anfowo-card-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
@@ -58,7 +73,7 @@ $summary = $data['summary'] ?? array();
 	</div>
 
 	<!-- Average Value Card -->
-	<div class="anfowo-card">
+	<div class="anfowo-card" data-title="<?php esc_attr_e( 'Average Order Value AOV', '360-analytics-for-woocommerce' ); ?>">
 		<div class="anfowo-card-header">
 			<span class="anfowo-card-title"><?php esc_html_e( 'Average Order', '360-analytics-for-woocommerce' ); ?></span>
 			<div class="anfowo-card-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
@@ -84,3 +99,20 @@ $summary = $data['summary'] ?? array();
 		</div>
 	</div>
 </div>
+
+<script>
+(function($) {
+	$(document).off('input', '#anfowo-overview-search').on('input', '#anfowo-overview-search', function() {
+		var q = $(this).val().toLowerCase().trim();
+		$('.anfowo-grid .anfowo-card').each(function() {
+			var text = ($(this).data('title') || '') + ' ' + $(this).text();
+			if (!q || text.toLowerCase().indexOf(q) !== -1) {
+				$(this).show();
+			} else {
+				$(this).hide();
+			}
+		});
+	});
+})(jQuery);
+</script>
+

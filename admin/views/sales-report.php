@@ -98,6 +98,28 @@ $show_tax      = $tax > 0;
 </div>
 <?php endif; ?>
 
+<!-- Sales Filter Toolbar -->
+<div class="anfowo-filter-toolbar">
+	<div class="anfowo-filter-group">
+		<div class="anfowo-search-box">
+			<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+			<input type="text" id="anfowo-sales-search" class="anfowo-search-input" placeholder="<?php esc_attr_e( 'Search by date...', '360-analytics-for-woocommerce' ); ?>">
+		</div>
+		<select id="anfowo-sales-sort" class="anfowo-filter-select">
+			<option value="default"><?php esc_html_e( 'Sort by Date (Default)', '360-analytics-for-woocommerce' ); ?></option>
+			<option value="gross_desc"><?php esc_html_e( 'Highest Gross Sales', '360-analytics-for-woocommerce' ); ?></option>
+			<option value="net_desc"><?php esc_html_e( 'Highest Net Sales', '360-analytics-for-woocommerce' ); ?></option>
+			<option value="orders_desc"><?php esc_html_e( 'Most Orders', '360-analytics-for-woocommerce' ); ?></option>
+		</select>
+	</div>
+	<div style="font-size: 13px; color: var(--anfowo-text-muted); font-weight: 500;">
+		<?php 
+		/* translators: %d: row count */
+		printf( esc_html__( '%d Days Recorded', '360-analytics-for-woocommerce' ), count( $table_data ) ); 
+		?>
+	</div>
+</div>
+
 <!-- Sales Table -->
 <div class="anfowo-content-table">
 	<table class="anfowo-data-table" id="anfowo-sales-table">
@@ -115,7 +137,7 @@ $show_tax      = $tax > 0;
 		<tbody>
 			<?php if ( ! empty( $table_data ) ) : ?>
 				<?php foreach ( $table_data as $row ) : ?>
-					<tr>
+					<tr data-date="<?php echo esc_attr( strtolower( $row['date'] ) ); ?>" data-gross="<?php echo esc_attr( $row['gross_sales'] ); ?>" data-net="<?php echo esc_attr( $row['net_sales'] ); ?>" data-orders="<?php echo esc_attr( $row['orders'] ); ?>">
 						<td><strong><?php echo esc_html( $row['date'] ); ?></strong></td>
 						<td><?php echo esc_html( number_format( $row['orders'] ) ); ?></td>
 						<td><?php echo esc_html( ANFOWO_Helper::format_currency( $row['gross_sales'] ) ); ?></td>
@@ -133,4 +155,46 @@ $show_tax      = $tax > 0;
 		</tbody>
 	</table>
 </div>
+
+<script>
+(function($) {
+	function filterSales() {
+		var q = $('#anfowo-sales-search').val().toLowerCase().trim();
+		var sort = $('#anfowo-sales-sort').val();
+		var $tbody = $('#anfowo-sales-table tbody');
+		var $rows = $tbody.find('tr[data-date]');
+
+		$rows.each(function() {
+			var date = $(this).data('date') || '';
+			if (!q || date.indexOf(q) !== -1) {
+				$(this).show();
+			} else {
+				$(this).hide();
+			}
+		});
+
+		var rowsArray = $rows.toArray();
+		rowsArray.sort(function(a, b) {
+			if (sort === 'gross_desc') {
+				return parseFloat($(b).data('gross') || 0) - parseFloat($(a).data('gross') || 0);
+			} else if (sort === 'net_desc') {
+				return parseFloat($(b).data('net') || 0) - parseFloat($(a).data('net') || 0);
+			} else if (sort === 'orders_desc') {
+				return parseInt($(b).data('orders') || 0) - parseInt($(a).data('orders') || 0);
+			}
+			return 0; // default order
+		});
+
+		if (sort !== 'default') {
+			$.each(rowsArray, function(index, row) {
+				$tbody.append(row);
+			});
+		}
+	}
+
+	$(document).off('input', '#anfowo-sales-search').on('input', '#anfowo-sales-search', filterSales);
+	$(document).off('change', '#anfowo-sales-sort').on('change', '#anfowo-sales-sort', filterSales);
+})(jQuery);
+</script>
+
 
