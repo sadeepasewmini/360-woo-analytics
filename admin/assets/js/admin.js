@@ -179,6 +179,12 @@ jQuery(document).ready(function ($) {
 			if ($activeStockFilter.length) {
 				var stockStatus = $activeStockFilter.data('filter') || 'all';
 				exportUrl += '&stock_status=' + encodeURIComponent(stockStatus);
+				if (stockStatus === 'publisher' && $('#anfowo-publisher-select').length) {
+					var selectedPub = $('#anfowo-publisher-select').val();
+					if (selectedPub) {
+						exportUrl += '&publisher=' + encodeURIComponent(selectedPub);
+					}
+				}
 			}
 		}
 

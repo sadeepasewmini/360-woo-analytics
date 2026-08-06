@@ -739,60 +739,95 @@ class ANFOWO_CSV_Export {
 				}
 				break;
 			case 'stock':
-				$dates        = ANFOWO_Date_Resolver::resolve( $period, $start_date, $end_date );
-				$report_data  = ANFOWO_Stock_Query::get_report( $dates );
-				$stock_status = isset( $_GET['stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['stock_status'] ) ) : 'all';
+				$dates            = ANFOWO_Date_Resolver::resolve( $period, $start_date, $end_date );
+				$report_data      = ANFOWO_Stock_Query::get_report( $dates );
+				$stock_status     = isset( $_GET['stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['stock_status'] ) ) : 'all';
+				$publisher_filter = isset( $_GET['publisher'] ) ? sanitize_text_field( wp_unslash( $_GET['publisher'] ) ) : 'all';
 
-				$data[] = array(
-					'Product',
-					'SKU',
-					'Publisher',
-					'Author',
-					'Translator',
-					'Opening Stock',
-					'Stock Added',
-					'Sold',
-					'Returned',
-					'Damaged',
-					'Current Stock',
-					'Stock Value',
-					'Last Updated'
-				);
+				if ( 'publisher' === $stock_status ) {
+					$data[] = array(
+						'Product Name',
+						'Publisher',
+						'Price',
+						'Stock Status',
+					);
 
-				if ( ! empty( $report_data['table'] ) ) {
-					foreach ( $report_data['table'] as $row ) {
-						// Apply stock status filter if specified
-						if ( 'all' !== $stock_status && $row['status'] !== $stock_status ) {
-							continue;
+					if ( ! empty( $report_data['table'] ) ) {
+						foreach ( $report_data['table'] as $row ) {
+							if ( 'all' !== $publisher_filter && ! empty( $publisher_filter ) ) {
+								$row_pub = strtolower( $row['publisher'] );
+								if ( false === strpos( $row_pub, strtolower( $publisher_filter ) ) ) {
+									continue;
+								}
+							}
+
+							$status_label = __( 'In Stock', '360-analytics-for-woocommerce' );
+							if ( 'lowstock' === $row['status'] ) {
+								$status_label = __( 'Low Stock', '360-analytics-for-woocommerce' );
+							} elseif ( 'outofstock' === $row['status'] ) {
+								$status_label = __( 'Out of Stock', '360-analytics-for-woocommerce' );
+							}
+
+							$data[] = array(
+								$row['name'],
+								$row['publisher'],
+								$row['price'],
+								$status_label,
+							);
 						}
+					}
+				} else {
+					$data[] = array(
+						'Product',
+						'SKU',
+						'Publisher',
+						'Author',
+						'Translator',
+						'Opening Stock',
+						'Stock Added',
+						'Sold',
+						'Returned',
+						'Damaged',
+						'Current Stock',
+						'Stock Value',
+						'Last Updated',
+					);
 
-						$pid        = $row['id'];
-						$publisher  = self::get_product_terms_by_type( $pid, 'publisher' );
-						$author     = self::get_product_terms_by_type( $pid, 'author' );
-						$translator = self::get_product_terms_by_type( $pid, 'translator' );
+					if ( ! empty( $report_data['table'] ) ) {
+						foreach ( $report_data['table'] as $row ) {
+							// Apply stock status filter if specified
+							if ( 'all' !== $stock_status && $row['status'] !== $stock_status ) {
+								continue;
+							}
 
-						$damaged     = 0; // Default
-						$stock_added = 0; // Default
+							$pid        = $row['id'];
+							$publisher  = self::get_product_terms_by_type( $pid, 'publisher' );
+							$author     = self::get_product_terms_by_type( $pid, 'author' );
+							$translator = self::get_product_terms_by_type( $pid, 'translator' );
 
-						$current_stock = $row['qty']; // $row['qty'] is the Ending Stock for the selected period
-						$stock_value   = $current_stock !== null ? ( $current_stock * (float) $row['price'] ) : 0.0;
-						$opening_stock = $row['opening_qty'] !== null ? $row['opening_qty'] : 'Unlimited';
+							$damaged     = 0; // Default
+							$stock_added = 0; // Default
 
-						$data[] = array(
-							$row['name'],
-							$row['sku'],
-							$publisher,
-							$author,
-							$translator,
-							$opening_stock,
-							$stock_added,
-							$row['sold_qty'],
-							$row['returned_qty'],
-							$damaged,
-							$current_stock !== null ? $current_stock : 'Unlimited',
-							$stock_value,
-							$row['last_updated']
-						);
+							$current_stock = $row['qty']; // $row['qty'] is the Ending Stock for the selected period
+							$stock_value   = $current_stock !== null ? ( $current_stock * (float) $row['price'] ) : 0.0;
+							$opening_stock = $row['opening_qty'] !== null ? $row['opening_qty'] : 'Unlimited';
+
+							$data[] = array(
+								$row['name'],
+								$row['sku'],
+								$publisher,
+								$author,
+								$translator,
+								$opening_stock,
+								$stock_added,
+								$row['sold_qty'],
+								$row['returned_qty'],
+								$damaged,
+								$current_stock !== null ? $current_stock : 'Unlimited',
+								$stock_value,
+								$row['last_updated'],
+							);
+						}
 					}
 				}
 				break;

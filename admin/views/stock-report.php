@@ -196,7 +196,7 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Product Name', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Publisher', '360-analytics-for-woocommerce' ); ?></th>
+						<th class="anfowo-col-publisher" style="display: none;"><?php esc_html_e( 'Publisher', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Price', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Opening Stock', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Sold', '360-analytics-for-woocommerce' ); ?></th>
@@ -226,7 +226,7 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 									<?php esc_html_e( 'SKU:', '360-analytics-for-woocommerce' ); ?> <span style="font-family: monospace; font-weight: 600;"><?php echo esc_html( $row['sku'] ); ?></span>
 								</div>
 							</td>
-							<td style="font-weight: 500; color: var(--anfowo-text-muted);"><?php echo esc_html( $row['publisher'] ); ?></td>
+							<td class="anfowo-col-publisher" style="display: none; font-weight: 500; color: var(--anfowo-text-muted);"><?php echo esc_html( $row['publisher'] ); ?></td>
 							<td style="font-weight: 600;"><?php echo esc_html( ANFOWO_Helper::format_currency( $row['price'] ) ); ?></td>
 							<td style="font-weight: 500; color: var(--anfowo-text-main);">
 								<?php echo $row['opening_qty'] !== null ? esc_html( number_format_i18n( $row['opening_qty'] ) ) : esc_html( '—' ); ?>
@@ -258,7 +258,6 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Product Name', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Publisher', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Price', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Opening Stock', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Sold', '360-analytics-for-woocommerce' ); ?></th>
@@ -270,7 +269,7 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 				<tbody>
 					<?php if ( empty( $status_products ) ) : ?>
 						<tr>
-							<td colspan="8" class="anfowo-text-center" style="padding: 32px; color: var(--anfowo-text-muted);">
+							<td colspan="7" class="anfowo-text-center" style="padding: 32px; color: var(--anfowo-text-muted);">
 								<?php esc_html_e( 'No products found with this status.', '360-analytics-for-woocommerce' ); ?>
 							</td>
 						</tr>
@@ -295,7 +294,6 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 										<?php esc_html_e( 'SKU:', '360-analytics-for-woocommerce' ); ?> <span style="font-family: monospace; font-weight: 600;"><?php echo esc_html( $row['sku'] ); ?></span>
 									</div>
 								</td>
-								<td style="font-weight: 500; color: var(--anfowo-text-muted);"><?php echo esc_html( $row['publisher'] ); ?></td>
 								<td style="font-weight: 600;"><?php echo esc_html( ANFOWO_Helper::format_currency( $row['price'] ) ); ?></td>
 								<td style="font-weight: 500; color: var(--anfowo-text-main);">
 									<?php echo $row['opening_qty'] !== null ? esc_html( number_format_i18n( $row['opening_qty'] ) ) : esc_html( '—' ); ?>
@@ -356,9 +354,11 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 			$('#anfowo-publisher-filter-box').css('display', 'flex');
 			$('.anfowo-stock-group').css('display', 'none').removeClass('anfowo-stock-group-active');
 			$('.anfowo-stock-group[data-group="all"]').css('display', 'block').addClass('anfowo-stock-group-active');
+			$('.anfowo-col-publisher').show();
 			$('#anfowo-publisher-select').trigger('change');
 		} else {
 			$('#anfowo-publisher-filter-box').css('display', 'none');
+			$('.anfowo-col-publisher').hide();
 			$('.anfowo-stock-group[data-group="all"] tbody tr').show();
 			$('.anfowo-stock-group').css('display', 'none').removeClass('anfowo-stock-group-active');
 			$('.anfowo-stock-group[data-group="' + filter + '"]').css('display', 'block').addClass('anfowo-stock-group-active');
