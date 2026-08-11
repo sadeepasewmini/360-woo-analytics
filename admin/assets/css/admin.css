@@ -56,6 +56,33 @@
 	-webkit-font-smoothing: antialiased;
 }
 
+/* Sticky Header & Navigation Wrapper */
+.anfowo-sticky-header {
+	position: -webkit-sticky;
+	position: sticky;
+	top: 32px;
+	z-index: 999;
+	border-radius: var(--anfowo-radius) var(--anfowo-radius) 0 0;
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+}
+
+@media screen and (max-width: 782px) {
+	.anfowo-sticky-header {
+		top: 46px;
+	}
+}
+
+@media screen and (max-width: 600px) {
+	.anfowo-sticky-header {
+		top: 0;
+	}
+}
+
+body:not(.admin-bar) .anfowo-sticky-header {
+	top: 0;
+}
+
 /* Header Section Refined */
 .anfowo-header {
 	background: linear-gradient(135deg, #1e1b2e 0%, #2a2438 100%);
@@ -543,6 +570,43 @@
 	background: var(--anfowo-danger-light);
 	color: var(--anfowo-danger);
 	border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* Customer Loyalty Badges */
+.badge-muses {
+	background: rgba(236, 72, 153, 0.12);
+	color: #db2777;
+	border: 1px solid rgba(236, 72, 153, 0.25);
+}
+
+.badge-bronze {
+	background: rgba(180, 83, 9, 0.12);
+	color: #b45309;
+	border: 1px solid rgba(180, 83, 9, 0.25);
+}
+
+.badge-silver {
+	background: rgba(100, 116, 139, 0.12);
+	color: #475569;
+	border: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+.badge-gold {
+	background: rgba(234, 179, 8, 0.15);
+	color: #ca8a04;
+	border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.badge-platinum {
+	background: rgba(6, 182, 212, 0.12);
+	color: #0891b2;
+	border: 1px solid rgba(6, 182, 212, 0.25);
+}
+
+.badge-none {
+	background: #f1f5f9;
+	color: #94a3b8;
+	border: 1px solid #e2e8f0;
 }
 
 /* Animation Overlay */

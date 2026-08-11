@@ -20,33 +20,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 </div>
 
 <div class="anfowo-wrap">
-	<!-- Glassy Elite Header -->
-	<div class="anfowo-header">
-		<h1><?php esc_html_e( '360 Analytics for WooCommerce', '360-analytics-for-woocommerce' ); ?></h1>
-		<div class="anfowo-controls">
-			<select id="anfowo-period-select">
-				<option value="today"><?php esc_html_e( 'Today', '360-analytics-for-woocommerce' ); ?></option>
-				<option value="yesterday"><?php esc_html_e( 'Yesterday', '360-analytics-for-woocommerce' ); ?></option>
-				<option value="last_7_days"><?php esc_html_e( 'Last 7 Days', '360-analytics-for-woocommerce' ); ?></option>
-				<option value="last_30_days" selected><?php esc_html_e( 'Last 30 Days', '360-analytics-for-woocommerce' ); ?></option>
-				<option value="last_month"><?php esc_html_e( 'Last Month', '360-analytics-for-woocommerce' ); ?></option>
-				<option value="last_year"><?php esc_html_e( 'Last Year', '360-analytics-for-woocommerce' ); ?></option>
-				<option value="custom"><?php esc_html_e( 'Custom Range', '360-analytics-for-woocommerce' ); ?></option>
-			</select>
+	<!-- Sticky Header & Navigation Container -->
+	<div class="anfowo-sticky-header">
+		<!-- Glassy Elite Header -->
+		<div class="anfowo-header">
+			<h1><?php esc_html_e( '360 Analytics for WooCommerce', '360-analytics-for-woocommerce' ); ?></h1>
+			<div class="anfowo-controls">
+				<select id="anfowo-period-select">
+					<option value="today"><?php esc_html_e( 'Today', '360-analytics-for-woocommerce' ); ?></option>
+					<option value="yesterday"><?php esc_html_e( 'Yesterday', '360-analytics-for-woocommerce' ); ?></option>
+					<option value="last_7_days"><?php esc_html_e( 'Last 7 Days', '360-analytics-for-woocommerce' ); ?></option>
+					<option value="last_30_days" selected><?php esc_html_e( 'Last 30 Days', '360-analytics-for-woocommerce' ); ?></option>
+					<option value="last_month"><?php esc_html_e( 'Last Month', '360-analytics-for-woocommerce' ); ?></option>
+					<option value="last_year"><?php esc_html_e( 'Last Year', '360-analytics-for-woocommerce' ); ?></option>
+					<option value="custom"><?php esc_html_e( 'Custom Range', '360-analytics-for-woocommerce' ); ?></option>
+				</select>
 
-			<div id="anfowo-custom-dates" style="display: none;">
-				<input type="date" id="anfowo-start-date" value="<?php echo esc_attr( gmdate( 'Y-m-d', strtotime( '-30 days' ) ) ); ?>">
-				<input type="date" id="anfowo-end-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>">
+				<div id="anfowo-custom-dates" style="display: none;">
+					<input type="date" id="anfowo-start-date" value="<?php echo esc_attr( gmdate( 'Y-m-d', strtotime( '-30 days' ) ) ); ?>">
+					<input type="date" id="anfowo-end-date" value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>">
+				</div>
+				
+				<button id="anfowo-export-csv" class="anfowo-btn-export-alt">
+					<?php esc_html_e( 'Export CSV', '360-analytics-for-woocommerce' ); ?>
+				</button>
 			</div>
-			
-			<button id="anfowo-export-csv" class="anfowo-btn-export-alt">
-				<?php esc_html_e( 'Export CSV', '360-analytics-for-woocommerce' ); ?>
-			</button>
 		</div>
-	</div>
 
-	<!-- Segmented Navigation -->
-	<div class="anfowo-nav">
+		<!-- Segmented Navigation -->
+		<div class="anfowo-nav">
 		<div class="anfowo-nav-item active" data-tab="overview">
 			<span class="anfowo-nav-icon-wrap">
 				<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
@@ -102,6 +104,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<span><?php esc_html_e( 'Stock', '360-analytics-for-woocommerce' ); ?></span>
 		</div>
 	</div>
+</div>
 
 	<!-- Dynamic Content Area -->
 	<div id="anfowo-dashboard-content" class="anfowo-container">

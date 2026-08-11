@@ -334,15 +334,8 @@ class ANFOWO_CSV_Export {
 					$total_spent = (float) $row['total_spent'];
 					$aov = $orders > 0 ? ($total_spent / $orders) : 0.0;
 
-					// Loyalty Badge: Bronze, Silver, Gold, Platinum based on orders count
-					$badge = 'Bronze';
-					if ( $orders >= 10 ) {
-						$badge = 'Platinum';
-					} elseif ( $orders >= 5 ) {
-						$badge = 'Gold';
-					} elseif ( $orders >= 2 ) {
-						$badge = 'Silver';
-					}
+					// Loyalty Badge based on completed orders count
+					$badge = ANFOWO_Helper::get_customer_badge( $orders );
 
 					// Total Stars (Reviews rating sum)
 					$stars_query = $wpdb->prepare( "

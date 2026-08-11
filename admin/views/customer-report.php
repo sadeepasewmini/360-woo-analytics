@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<th><?php esc_html_e( 'Customer', '360-analytics-for-woocommerce' ); ?></th>
 				<th><?php esc_html_e( 'Location', '360-analytics-for-woocommerce' ); ?></th>
 				<th><?php esc_html_e( 'Orders', '360-analytics-for-woocommerce' ); ?></th>
+				<th><?php esc_html_e( 'Loyalty Badge', '360-analytics-for-woocommerce' ); ?></th>
 				<th><?php esc_html_e( 'LTV', '360-analytics-for-woocommerce' ); ?></th>
 				<th><?php esc_html_e( 'Last Active', '360-analytics-for-woocommerce' ); ?></th>
 			</tr>
@@ -36,11 +37,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 					if ( empty( $location ) ) {
 						$location = '-';
 					}
+					$orders_count = (int) $customer['orders_count'];
+					$badge       = ANFOWO_Helper::get_customer_badge( $orders_count );
+					$badge_class = ANFOWO_Helper::get_customer_badge_class( $orders_count );
 					?>
 					<tr>
 						<td><?php echo wp_kses_post( $name ); ?></td>
 						<td><?php echo esc_html( $location ); ?></td>
-						<td><?php echo esc_html( $customer['orders_count'] ); ?></td>
+						<td><?php echo esc_html( $orders_count ); ?></td>
+						<td><span class="anfowo-badge <?php echo esc_attr( $badge_class ); ?>"><?php echo esc_html( $badge ); ?></span></td>
 						<td><?php echo esc_html( ANFOWO_Helper::format_currency( $customer['ltv'] ) ); ?></td>
 						<td><?php echo esc_html( date_i18n( get_option( 'date_format' ), strtotime( $customer['last_order'] ) ) ); ?></td>
 					</tr>
@@ -49,7 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			} else {
 				?>
 				<tr>
-					<td colspan="5" class="anfowo-text-center"><?php esc_html_e( 'No data available for this period.', '360-analytics-for-woocommerce' ); ?></td>
+					<td colspan="6" class="anfowo-text-center"><?php esc_html_e( 'No data available for this period.', '360-analytics-for-woocommerce' ); ?></td>
 				</tr>
 				<?php
 			}
