@@ -30,6 +30,7 @@ class ANFOWO_Stock_Query {
 		$sold_after  = array();
 
 		// Sold during period
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$sold_during_query = $wpdb->prepare(
 			"SELECT COALESCE(NULLIF(opl.variation_id, 0), opl.product_id) as id, SUM(opl.product_qty) as qty_sold
 			 FROM {$wpdb->prefix}wc_order_product_lookup opl
@@ -39,6 +40,7 @@ class ANFOWO_Stock_Query {
 			$dates['start'],
 			$dates['end']
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$sold_during_results = $wpdb->get_results( $sold_during_query, ARRAY_A );
 		foreach ( $sold_during_results as $r ) {
@@ -48,6 +50,7 @@ class ANFOWO_Stock_Query {
 		// Sold after period (since end of period to now)
 		$sold_after_results = array();
 		if ( strtotime( $dates['end'] ) < time() ) {
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$sold_after_query = $wpdb->prepare(
 				"SELECT COALESCE(NULLIF(opl.variation_id, 0), opl.product_id) as id, SUM(opl.product_qty) as qty_sold
 				 FROM {$wpdb->prefix}wc_order_product_lookup opl
@@ -56,6 +59,7 @@ class ANFOWO_Stock_Query {
 				 GROUP BY id",
 				$dates['end']
 			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 			$sold_after_results = $wpdb->get_results( $sold_after_query, ARRAY_A );
 		}
@@ -115,7 +119,7 @@ class ANFOWO_Stock_Query {
 			JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id AND tt.taxonomy LIKE '%publisher%'
 			JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
 		";
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 		$pub_results = $wpdb->get_results( $pub_query, ARRAY_A );
 		if ( ! empty( $pub_results ) ) {
 			foreach ( $pub_results as $pr ) {

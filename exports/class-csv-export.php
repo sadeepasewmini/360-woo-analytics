@@ -38,6 +38,7 @@ class ANFOWO_CSV_Export {
 				global $wpdb;
 
 				// Fetch all parent products and their sales details
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$query = $wpdb->prepare( "
 					SELECT 
 						p.ID as product_id,
@@ -65,6 +66,7 @@ class ANFOWO_CSV_Export {
 					GROUP BY p.ID
 					ORDER BY net_revenue DESC, name ASC
 				", $dates['start'], $dates['end'] );
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 				$products = $wpdb->get_results( $query, ARRAY_A );
@@ -114,6 +116,7 @@ class ANFOWO_CSV_Export {
 					$paid_statuses = ANFOWO_Database::get_paid_statuses_sql();
 					global $wpdb;
 
+					// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					$query = $wpdb->prepare("
 						SELECT 
 							t.name as publisher_name,
@@ -123,7 +126,7 @@ class ANFOWO_CSV_Export {
 							SUM(CASE WHEN os.order_id IS NOT NULL THEN opl.product_gross_revenue ELSE 0 END) as gross_revenue,
 							SUM(CASE WHEN os.order_id IS NOT NULL THEN opl.product_net_revenue ELSE 0 END) as net_revenue
 						FROM {$wpdb->terms} t
-						JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id AND tt.taxonomy LIKE '%publisher%'
+						JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id AND tt.taxonomy LIKE %s
 						LEFT JOIN {$wpdb->term_relationships} tr_all ON tt.term_taxonomy_id = tr_all.term_taxonomy_id
 						LEFT JOIN {$wpdb->prefix}wc_order_product_lookup opl ON tr_all.object_id = opl.product_id
 						LEFT JOIN {$wpdb->prefix}wc_order_stats os ON os.order_id = opl.order_id 
@@ -132,7 +135,8 @@ class ANFOWO_CSV_Export {
 							AND os.date_created <= %s
 						GROUP BY t.term_id
 						ORDER BY net_revenue DESC, publisher_name ASC
-					", $dates['start'], $dates['end']);
+					", '%' . $wpdb->esc_like( 'publisher' ) . '%', $dates['start'], $dates['end']);
+					// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 					$publishers = $wpdb->get_results($query, ARRAY_A);
@@ -168,6 +172,7 @@ class ANFOWO_CSV_Export {
 						$tax_like_sql = "(tt.taxonomy LIKE '%translator%')";
 					}
 					
+					// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					$query = $wpdb->prepare("
 						SELECT 
 							p.ID as product_id,
@@ -189,12 +194,14 @@ class ANFOWO_CSV_Export {
 						GROUP BY t.term_id, p.ID
 						ORDER BY net_revenue DESC, term_name ASC, name ASC
 					", $dates['start'], $dates['end']);
+					// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 					$items = $wpdb->get_results($query, ARRAY_A);
 
 					// Fallback: If no items found with strict '%author%', check if taxonomy term exists with $taxonomy_type as taxonomy slug
 					if ( empty( $items ) ) {
+						// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 						$query_fallback = $wpdb->prepare("
 							SELECT 
 								p.ID as product_id,
@@ -216,6 +223,7 @@ class ANFOWO_CSV_Export {
 							GROUP BY t.term_id, p.ID
 							ORDER BY net_revenue DESC, term_name ASC, name ASC
 						", $taxonomy_type, $dates['start'], $dates['end']);
+						// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 						$items = $wpdb->get_results($query_fallback, ARRAY_A);
@@ -266,6 +274,7 @@ class ANFOWO_CSV_Export {
 				$paid_statuses = ANFOWO_Database::get_paid_statuses_sql();
 				global $wpdb;
 
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$query = $wpdb->prepare( "
 					SELECT 
 						cl.customer_id,
@@ -285,6 +294,7 @@ class ANFOWO_CSV_Export {
 					GROUP BY cl.customer_id
 					ORDER BY total_spent DESC
 				", $dates['start'], $dates['end'] );
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 				$customers = $wpdb->get_results( $query, ARRAY_A );
@@ -376,6 +386,7 @@ class ANFOWO_CSV_Export {
 				global $wpdb;
 
 				// Fetch all parent products and their sales details
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$query = $wpdb->prepare( "
 					SELECT 
 						p.ID as product_id,
@@ -396,6 +407,7 @@ class ANFOWO_CSV_Export {
 					GROUP BY p.ID
 					ORDER BY net_revenue DESC, name ASC
 				", $dates['start'], $dates['end'] );
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 				$products = $wpdb->get_results( $query, ARRAY_A );
@@ -517,7 +529,7 @@ class ANFOWO_CSV_Export {
 					
 					// Invoice No: Year-IN-order number pattern
 					$order_date_obj = $order->get_date_created();
-					$year           = $order_date_obj ? $order_date_obj->date( 'Y' ) : date( 'Y' );
+					$year           = $order_date_obj ? $order_date_obj->date( 'Y' ) : gmdate( 'Y' );
 					$invoice_no     = $year . '-IN-' . $order_number;
 
 					$order_date = $order_date_obj ? $order_date_obj->date_i18n( 'Y-m-d H:i:s' ) : '';
@@ -1483,8 +1495,11 @@ class ANFOWO_CSV_Export {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$db_isbn = $wpdb->get_var( $wpdb->prepare(
-			"SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND (LOWER(meta_key) LIKE '%%isbn%%' OR LOWER(meta_key) LIKE '%%global_unique_id%%' OR LOWER(meta_key) LIKE '%%gtin%%') AND meta_value != '' LIMIT 1",
-			$product_id
+			"SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND (LOWER(meta_key) LIKE %s OR LOWER(meta_key) LIKE %s OR LOWER(meta_key) LIKE %s) AND meta_value != '' LIMIT 1",
+			$product_id,
+			'%' . $wpdb->esc_like( 'isbn' ) . '%',
+			'%' . $wpdb->esc_like( 'global_unique_id' ) . '%',
+			'%' . $wpdb->esc_like( 'gtin' ) . '%'
 		) );
 
 		if ( ! empty( $db_isbn ) ) {

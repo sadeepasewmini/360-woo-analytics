@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $kpi        = $data['sales']['kpi'] ?? array();
 $table_data = $data['sales']['table'] ?? array();

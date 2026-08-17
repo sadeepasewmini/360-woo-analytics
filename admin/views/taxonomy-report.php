@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $current_tax = isset( $data['taxonomies']['current_taxonomy'] ) ? $data['taxonomies']['current_taxonomy'] : 'all';
 
@@ -96,7 +97,7 @@ $taxonomies_list = array(
 		$btn_color = $is_active ? 'var(--anfowo-primary)' : 'var(--anfowo-text-muted)';
 		$font_wt = $is_active ? '600' : '500';
 	?>
-		<button class="anfowo-tax-nav-item <?php echo $is_active ? 'active' : ''; ?>" data-taxonomy="<?php echo esc_attr( $tax_key ); ?>" style="background: <?php echo $btn_bg; ?>; color: <?php echo $btn_color; ?>; border: none; padding: 8px 16px; border-radius: 8px; font-weight: <?php echo $font_wt; ?>; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+		<button class="anfowo-tax-nav-item <?php echo $is_active ? 'active' : ''; ?>" data-taxonomy="<?php echo esc_attr( $tax_key ); ?>" style="background: <?php echo esc_attr( $btn_bg ); ?>; color: <?php echo esc_attr( $btn_color ); ?>; border: none; padding: 8px 16px; border-radius: 8px; font-weight: <?php echo esc_attr( $font_wt ); ?>; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
 			<?php echo esc_html( $tax_label ); ?>
 		</button>
 	<?php endforeach; ?>

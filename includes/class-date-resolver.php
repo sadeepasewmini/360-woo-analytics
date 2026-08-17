@@ -96,8 +96,8 @@ class ANFOWO_Date_Resolver {
 				);
 
 			case 'custom':
-				$start_str = ! empty( $custom_start ) ? date( 'Y-m-d 00:00:00', strtotime( $custom_start ) ) : '1970-01-01 00:00:00';
-				$end_str   = ! empty( $custom_end ) ? date( 'Y-m-d 23:59:59', strtotime( $custom_end ) ) : $end_dt->format( 'Y-m-d H:i:s' );
+				$start_str = ! empty( $custom_start ) ? gmdate( 'Y-m-d 00:00:00', strtotime( $custom_start ) ) : '1970-01-01 00:00:00';
+				$end_str   = ! empty( $custom_end ) ? gmdate( 'Y-m-d 23:59:59', strtotime( $custom_end ) ) : $end_dt->format( 'Y-m-d H:i:s' );
 				return array(
 					'start' => $start_str,
 					'end'   => $end_str,

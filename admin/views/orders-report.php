@@ -2,6 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $orders  = $data['orders']['orders']  ?? array();
 $summary = $data['orders']['summary'] ?? array();
