@@ -104,7 +104,6 @@ class ANFOWO_Analytics {
 		// Initialize REST API, Admin Menu, etc.
 		if ( is_admin() ) {
 			new ANFOWO_Admin_Menu();
-			// new ANFOWO_Admin_Order_List(); // Commented out to leave the WordPress order page untouched.
 			new ANFOWO_Enqueue();
 			new ANFOWO_AJAX_Handler();
 		}

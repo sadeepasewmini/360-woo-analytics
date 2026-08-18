@@ -12,7 +12,6 @@ class ANFOWO_Loader {
 
 		// Admin
 		require_once ANFOWO_PLUGIN_DIR . 'includes/class-admin-menu.php';
-		require_once ANFOWO_PLUGIN_DIR . 'includes/class-admin-order-list.php';
 		require_once ANFOWO_PLUGIN_DIR . 'includes/class-enqueue.php';
 		require_once ANFOWO_PLUGIN_DIR . 'includes/class-ajax-handler.php';
 

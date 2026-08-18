@@ -1542,7 +1542,13 @@ class ANFOWO_CSV_Export {
 		fputs( $output, "\xEF\xBB\xBF" );
 		
 		foreach ( $data as $row ) {
-			fputcsv( $output, $row );
+			$sanitized_row = array_map( function( $cell ) {
+				if ( is_string( $cell ) && preg_match( '/^[=\+\-@\t\r]/', $cell ) ) {
+					return "'" . $cell;
+				}
+				return $cell;
+			}, (array) $row );
+			fputcsv( $output, $sanitized_row );
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		fclose( $output );
