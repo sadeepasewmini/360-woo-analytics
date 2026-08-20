@@ -326,6 +326,41 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 
 <script>
 (function($) {
+	// Single unified filter function for publisher dropdown and search query
+	function applyStockFilter() {
+		var activeFilter = $('.anfowo-stock-filter-btn.active').data('filter');
+		var selectedPub  = $('#anfowo-publisher-select').val();
+		var query        = $('#anfowo-stock-search').val() ? $('#anfowo-stock-search').val().toLowerCase().trim() : '';
+
+		var $activeGroup = $('.anfowo-stock-group-active');
+		if (!$activeGroup.length) {
+			return;
+		}
+
+		$activeGroup.find('tbody tr').each(function() {
+			var $row = $(this);
+			var showByPub = true;
+			var showBySearch = true;
+
+			if (activeFilter === 'publisher' && selectedPub && selectedPub !== 'all') {
+				var rowPub = $row.data('publisher') ? $row.data('publisher').toString().toLowerCase() : '';
+				var pubList = rowPub.split(',').map(function(item) { return item.trim(); });
+				showByPub = (pubList.indexOf(selectedPub) !== -1 || rowPub.indexOf(selectedPub) !== -1);
+			}
+
+			if (query) {
+				var searchData = $row.data('search') ? $row.data('search').toString().toLowerCase() : '';
+				showBySearch = (searchData.indexOf(query) !== -1);
+			}
+
+			if (showByPub && showBySearch) {
+				$row.show();
+			} else {
+				$row.hide();
+			}
+		});
+	}
+
 	// Filter tab switching
 	$(document).off('click', '.anfowo-stock-filter-btn').on('click', '.anfowo-stock-filter-btn', function() {
 		$('.anfowo-stock-filter-btn').removeClass('active');
@@ -356,64 +391,21 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 			$('.anfowo-stock-group').css('display', 'none').removeClass('anfowo-stock-group-active');
 			$('.anfowo-stock-group[data-group="all"]').css('display', 'block').addClass('anfowo-stock-group-active');
 			$('.anfowo-col-publisher').show();
-			$('#anfowo-publisher-select').trigger('change');
 		} else {
 			$('#anfowo-publisher-filter-box').css('display', 'none');
 			$('.anfowo-col-publisher').hide();
-			$('.anfowo-stock-group[data-group="all"] tbody tr').show();
 			$('.anfowo-stock-group').css('display', 'none').removeClass('anfowo-stock-group-active');
 			$('.anfowo-stock-group[data-group="' + filter + '"]').css('display', 'block').addClass('anfowo-stock-group-active');
 		}
-		
-		// Apply current search query on filter switch
-		applyStockSearch();
+
+		applyStockFilter();
 	});
 
 	// Publisher dropdown change
-	$(document).off('change', '#anfowo-publisher-select').on('change', '#anfowo-publisher-select', function() {
-		var selectedPub = $(this).val();
-		var $activeTableRows = $('.anfowo-stock-group[data-group="all"] tbody tr');
-		
-		if (selectedPub === 'all' || !selectedPub) {
-			$activeTableRows.show();
-		} else {
-			$activeTableRows.each(function() {
-				var rowPub = $(this).data('publisher') ? $(this).data('publisher').toString().toLowerCase() : '';
-				if (rowPub.indexOf(selectedPub) !== -1) {
-					$(this).show();
-				} else {
-					$(this).hide();
-				}
-			});
-		}
-		applyStockSearch();
-	});
+	$(document).off('change', '#anfowo-publisher-select').on('change', '#anfowo-publisher-select', applyStockFilter);
 
 	// Live Instant Product Search
-	function applyStockSearch() {
-		var query = $('#anfowo-stock-search').val().toLowerCase().trim();
-		var $visibleRows = $('.anfowo-stock-group:visible tbody tr');
-
-		if (!query) {
-			if ($('.anfowo-stock-filter-btn.active').data('filter') === 'publisher') {
-				$('#anfowo-publisher-select').trigger('change');
-			} else {
-				$visibleRows.show();
-			}
-			return;
-		}
-
-		$visibleRows.each(function() {
-			var searchData = $(this).data('search') ? $(this).data('search').toString().toLowerCase() : '';
-			if (searchData.indexOf(query) !== -1) {
-				$(this).show();
-			} else {
-				$(this).hide();
-			}
-		});
-	}
-
-	$(document).off('input', '#anfowo-stock-search').on('input', '#anfowo-stock-search', applyStockSearch);
+	$(document).off('input', '#anfowo-stock-search').on('input', '#anfowo-stock-search', applyStockFilter);
 
 })(jQuery);
 </script>

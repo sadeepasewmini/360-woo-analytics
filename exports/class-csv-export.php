@@ -761,7 +761,9 @@ class ANFOWO_CSV_Export {
 						foreach ( $report_data['table'] as $row ) {
 							if ( 'all' !== $publisher_filter && ! empty( $publisher_filter ) ) {
 								$row_pub = strtolower( $row['publisher'] );
-								if ( false === strpos( $row_pub, strtolower( $publisher_filter ) ) ) {
+								$pub_list = array_map( 'trim', explode( ',', $row_pub ) );
+								$filter_lower = strtolower( $publisher_filter );
+								if ( ! in_array( $filter_lower, $pub_list, true ) && false === strpos( $row_pub, $filter_lower ) ) {
 									continue;
 								}
 							}

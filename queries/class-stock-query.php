@@ -208,34 +208,56 @@ class ANFOWO_Stock_Query {
 			// Resolve Publisher
 			$parent_id = 'product_variation' === $row['post_type'] ? (int) wp_get_post_parent_id( $pid ) : 0;
 			$pub_names = $publisher_map[ $pid ] ?? ( $parent_id ? ( $publisher_map[ $parent_id ] ?? array() ) : array() );
-			$publisher = ! empty( $pub_names ) ? implode( ', ', array_unique( $pub_names ) ) : __( 'Unassigned', '360-analytics-for-woocommerce' );
+
+			$individual_publishers = array();
+			if ( ! empty( $pub_names ) ) {
+				foreach ( $pub_names as $pname ) {
+					$parts = explode( ',', $pname );
+					foreach ( $parts as $part ) {
+						$part = trim( $part );
+						if ( '' !== $part ) {
+							$individual_publishers[] = $part;
+						}
+					}
+				}
+				$individual_publishers = array_values( array_unique( $individual_publishers ) );
+			}
+
+			if ( empty( $individual_publishers ) ) {
+				$individual_publishers = array( __( 'Unassigned', '360-analytics-for-woocommerce' ) );
+			}
+
+			$publisher = implode( ', ', $individual_publishers );
 
 			$formatted_results[] = array(
-				'id'              => $pid,
-				'name'            => $display_name,
-				'sku'             => ! empty( $row['sku'] ) ? $row['sku'] : '-',
-				'publisher'       => $publisher,
-				'opening_qty'     => $opening_qty,
-				'sold_qty'        => $s_during,
-				'returned_qty'    => $r_during,
-				'qty'             => $ending_qty,
-				'status'          => $resolved_status,
-				'price'           => (float) $row['price'],
-				'type'            => 'product_variation' === $row['post_type'] ? __( 'Variation', '360-analytics-for-woocommerce' ) : __( 'Simple', '360-analytics-for-woocommerce' ),
-				'edit_url'        => get_edit_post_link( $row['product_id'] ),
-				'parent_edit_url' => 'product_variation' === $row['post_type'] ? get_edit_post_link( wp_get_post_parent_id( $row['product_id'] ) ) : '',
-				'last_updated'    => $row['last_updated'],
+				'id'                    => $pid,
+				'name'                  => $display_name,
+				'sku'                   => ! empty( $row['sku'] ) ? $row['sku'] : '-',
+				'publisher'             => $publisher,
+				'individual_publishers' => $individual_publishers,
+				'opening_qty'           => $opening_qty,
+				'sold_qty'              => $s_during,
+				'returned_qty'          => $r_during,
+				'qty'                   => $ending_qty,
+				'status'                => $resolved_status,
+				'price'                 => (float) $row['price'],
+				'type'                  => 'product_variation' === $row['post_type'] ? __( 'Variation', '360-analytics-for-woocommerce' ) : __( 'Simple', '360-analytics-for-woocommerce' ),
+				'edit_url'              => get_edit_post_link( $row['product_id'] ),
+				'parent_edit_url'       => 'product_variation' === $row['post_type'] ? get_edit_post_link( wp_get_post_parent_id( $row['product_id'] ) ) : '',
+				'last_updated'          => $row['last_updated'],
 			);
 		}
 
-		// Tally publishers
+		// Tally publishers individually
 		$publishers_summary = array();
 		foreach ( $formatted_results as $row ) {
-			$pub = $row['publisher'];
-			if ( ! isset( $publishers_summary[ $pub ] ) ) {
-				$publishers_summary[ $pub ] = 0;
+			$pub_list = ! empty( $row['individual_publishers'] ) ? $row['individual_publishers'] : array( $row['publisher'] );
+			foreach ( $pub_list as $pub ) {
+				if ( ! isset( $publishers_summary[ $pub ] ) ) {
+					$publishers_summary[ $pub ] = 0;
+				}
+				$publishers_summary[ $pub ]++;
 			}
-			$publishers_summary[ $pub ]++;
 		}
 		ksort( $publishers_summary );
 
