@@ -504,6 +504,7 @@ class ANFOWO_CSV_Export {
 					'District',
 					'City',
 					'Receiver\'s Contact',
+					'Alternate Contact Number',
 					'COD',
 					'Postal Code',
 					'Email',
@@ -564,6 +565,9 @@ class ANFOWO_CSV_Export {
 					if ( empty( $shipping_phone ) ) {
 						$shipping_phone = '-';
 					}
+
+					// Alternate Contact Number
+					$alternate_phone = self::get_order_alternate_phone( $order, $shipping_phone );
 
 					$billing_address   = trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() );
 					$billing_city_val  = $order->get_billing_city();
@@ -726,6 +730,7 @@ class ANFOWO_CSV_Export {
 						$shipping_district,
 						$shipping_city,
 						$shipping_phone,
+						$alternate_phone,
 						$cod_value,
 						$postal_code,
 						$email,
@@ -1509,6 +1514,238 @@ class ANFOWO_CSV_Export {
 		}
 
 		return '';
+	}
+
+	/**
+	 * Resolve alternate contact number for an order using robust multi-source fallbacks.
+	 *
+	 * @param WC_Order $order WooCommerce order object.
+	 * @param string   $primary_phone The primary phone/receiver's contact already resolved.
+	 * @return string
+	 */
+	private static function get_order_alternate_phone( $order, $primary_phone = '' ) {
+		if ( ! is_a( $order, 'WC_Order' ) ) {
+			return '-';
+		}
+
+		$order_id = $order->get_id();
+
+		// 1. Direct meta keys lookup
+		$meta_keys = array(
+			'_billing_alternate_phone',
+			'billing_alternate_phone',
+			'_billing_alternate_contact_number',
+			'billing_alternate_contact_number',
+			'_billing_alternate_contact',
+			'billing_alternate_contact',
+			'_billing_alt_phone',
+			'billing_alt_phone',
+			'_billing_alt_contact',
+			'billing_alt_contact',
+			'_billing_alt_contact_number',
+			'billing_alt_contact_number',
+			'_billing_phone_2',
+			'billing_phone_2',
+			'_billing_phone2',
+			'billing_phone2',
+			'_billing_secondary_phone',
+			'billing_secondary_phone',
+			'_billing_secondary_contact',
+			'billing_secondary_contact',
+			'_billing_secondary_contact_number',
+			'billing_secondary_contact_number',
+			'_billing_alternate_mobile',
+			'billing_alternate_mobile',
+			'_billing_alternative_phone',
+			'billing_alternative_phone',
+			'_billing_alternative_contact',
+			'billing_alternative_contact',
+			'_billing_alternative_contact_number',
+			'billing_alternative_contact_number',
+			'_shipping_alternate_phone',
+			'shipping_alternate_phone',
+			'_shipping_alternate_contact_number',
+			'shipping_alternate_contact_number',
+			'_shipping_alternate_contact',
+			'shipping_alternate_contact',
+			'_shipping_alt_phone',
+			'shipping_alt_phone',
+			'_shipping_alt_contact',
+			'shipping_alt_contact',
+			'_shipping_alt_contact_number',
+			'shipping_alt_contact_number',
+			'_shipping_phone_2',
+			'shipping_phone_2',
+			'_shipping_phone2',
+			'shipping_phone2',
+			'_shipping_secondary_phone',
+			'shipping_secondary_phone',
+			'_shipping_secondary_contact',
+			'shipping_secondary_contact',
+			'_shipping_secondary_contact_number',
+			'shipping_secondary_contact_number',
+			'_shipping_alternate_mobile',
+			'shipping_alternate_mobile',
+			'_shipping_alternative_phone',
+			'shipping_alternative_phone',
+			'_shipping_alternative_contact',
+			'shipping_alternative_contact',
+			'_shipping_alternative_contact_number',
+			'shipping_alternative_contact_number',
+			'_alternate_contact_number',
+			'alternate_contact_number',
+			'_alternate_phone',
+			'alternate_phone',
+			'_alternate_contact',
+			'alternate_contact',
+			'_alt_phone',
+			'alt_phone',
+			'_alt_contact',
+			'alt_contact',
+			'_alt_contact_number',
+			'alt_contact_number',
+			'_phone_2',
+			'phone_2',
+			'_phone2',
+			'phone2',
+			'_secondary_phone',
+			'secondary_phone',
+			'_secondary_contact',
+			'secondary_contact',
+			'_secondary_contact_number',
+			'secondary_contact_number',
+			'_alternate_mobile',
+			'alternate_mobile',
+			'_alternative_phone',
+			'alternative_phone',
+			'_alternative_contact',
+			'alternative_contact',
+			'_alternative_contact_number',
+			'alternative_contact_number',
+			'_extra_phone',
+			'extra_phone',
+			'_other_phone',
+			'other_phone',
+			'_backup_phone',
+			'backup_phone',
+		);
+
+		foreach ( $meta_keys as $key ) {
+			$val = method_exists( $order, 'get_meta' ) ? $order->get_meta( $key ) : '';
+			if ( empty( $val ) ) {
+				$val = get_post_meta( $order_id, $key, true );
+			}
+			if ( ! empty( $val ) && ( is_string( $val ) || is_numeric( $val ) ) ) {
+				$clean = trim( (string) $val );
+				if ( ! empty( $clean ) ) {
+					return $clean;
+				}
+			}
+		}
+
+		// 2. Scan Order MetaData objects
+		if ( method_exists( $order, 'get_meta_data' ) ) {
+			$meta_data = $order->get_meta_data();
+			if ( is_array( $meta_data ) ) {
+				foreach ( $meta_data as $meta ) {
+					if ( is_object( $meta ) && isset( $meta->key, $meta->value ) ) {
+						$key_lower = strtolower( (string) $meta->key );
+						if (
+							strpos( $key_lower, 'alt_phone' ) !== false ||
+							strpos( $key_lower, 'alternate_phone' ) !== false ||
+							strpos( $key_lower, 'alt_contact' ) !== false ||
+							strpos( $key_lower, 'alternate_contact' ) !== false ||
+							strpos( $key_lower, 'alternative_phone' ) !== false ||
+							strpos( $key_lower, 'alternative_contact' ) !== false ||
+							strpos( $key_lower, 'secondary_phone' ) !== false ||
+							strpos( $key_lower, 'secondary_contact' ) !== false ||
+							strpos( $key_lower, 'phone_2' ) !== false ||
+							strpos( $key_lower, 'phone2' ) !== false ||
+							strpos( $key_lower, 'contact_2' ) !== false ||
+							strpos( $key_lower, 'contact2' ) !== false ||
+							strpos( $key_lower, 'mobile_2' ) !== false ||
+							strpos( $key_lower, 'mobile2' ) !== false
+						) {
+							if ( is_string( $meta->value ) || is_numeric( $meta->value ) ) {
+								$clean = trim( (string) $meta->value );
+								if ( ! empty( $clean ) ) {
+									return $clean;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// 3. Direct DB search in postmeta
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$db_alt = $wpdb->get_var( $wpdb->prepare(
+			"SELECT meta_value FROM {$wpdb->postmeta} 
+			WHERE post_id = %d 
+			AND (
+				LOWER(meta_key) LIKE %s 
+				OR LOWER(meta_key) LIKE %s 
+				OR LOWER(meta_key) LIKE %s 
+				OR LOWER(meta_key) LIKE %s 
+				OR LOWER(meta_key) LIKE %s
+				OR LOWER(meta_key) LIKE %s
+			) 
+			AND meta_value != '' 
+			LIMIT 1",
+			$order_id,
+			'%' . $wpdb->esc_like( 'alternate_phone' ) . '%',
+			'%' . $wpdb->esc_like( 'alternate_contact' ) . '%',
+			'%' . $wpdb->esc_like( 'alt_phone' ) . '%',
+			'%' . $wpdb->esc_like( 'alt_contact' ) . '%',
+			'%' . $wpdb->esc_like( 'phone_2' ) . '%',
+			'%' . $wpdb->esc_like( 'secondary_phone' ) . '%'
+		) );
+
+		if ( ! empty( $db_alt ) ) {
+			return trim( (string) $db_alt );
+		}
+
+		// 4. Customer user meta lookup if customer exists
+		$customer_id = method_exists( $order, 'get_customer_id' ) ? $order->get_customer_id() : 0;
+		if ( $customer_id > 0 ) {
+			foreach ( $meta_keys as $key ) {
+				$val = get_user_meta( $customer_id, $key, true );
+				if ( ! empty( $val ) && ( is_string( $val ) || is_numeric( $val ) ) ) {
+					$clean = trim( (string) $val );
+					if ( ! empty( $clean ) ) {
+						return $clean;
+					}
+				}
+			}
+		}
+
+		// 5. Check if billing phone and shipping phone are both provided and different
+		$billing_phone  = method_exists( $order, 'get_billing_phone' ) ? trim( (string) $order->get_billing_phone() ) : '';
+		$shipping_phone = method_exists( $order, 'get_shipping_phone' ) ? trim( (string) $order->get_shipping_phone() ) : '';
+		if ( empty( $shipping_phone ) && method_exists( $order, 'get_meta' ) ) {
+			$shipping_phone = trim( (string) $order->get_meta( '_shipping_phone' ) );
+		}
+
+		$primary_clean = trim( (string) $primary_phone );
+		if ( '-' === $primary_clean ) {
+			$primary_clean = '';
+		}
+
+		if ( ! empty( $billing_phone ) && ! empty( $shipping_phone ) && $billing_phone !== $shipping_phone ) {
+			if ( ! empty( $primary_clean ) ) {
+				if ( $primary_clean === $shipping_phone ) {
+					return $billing_phone;
+				} elseif ( $primary_clean === $billing_phone ) {
+					return $shipping_phone;
+				}
+			} else {
+				return $billing_phone;
+			}
+		}
+
+		return '-';
 	}
 
 	private static function get_product_terms_by_type( $product_id, $type ) {
