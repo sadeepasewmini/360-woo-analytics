@@ -504,7 +504,6 @@ class ANFOWO_CSV_Export {
 					'District',
 					'City',
 					'Receiver\'s Contact',
-					'Alternate Contact Number',
 					'COD',
 					'Postal Code',
 					'Email',
@@ -554,7 +553,7 @@ class ANFOWO_CSV_Export {
 					$billing_phone = $order->get_billing_phone();
 					$email         = $order->get_billing_email();
 
-					// Receiver's Contact
+					// Receiver's Contact (Primary & Alternate Contact Numbers)
 					$shipping_phone = method_exists( $order, 'get_shipping_phone' ) ? $order->get_shipping_phone() : '';
 					if ( empty( $shipping_phone ) && method_exists( $order, 'get_meta' ) ) {
 						$shipping_phone = $order->get_meta( '_shipping_phone' );
@@ -562,12 +561,28 @@ class ANFOWO_CSV_Export {
 					if ( empty( $shipping_phone ) ) {
 						$shipping_phone = $billing_phone;
 					}
-					if ( empty( $shipping_phone ) ) {
-						$shipping_phone = '-';
-					}
+					$shipping_phone = trim( (string) $shipping_phone );
 
 					// Alternate Contact Number
 					$alternate_phone = self::get_order_alternate_phone( $order, $shipping_phone );
+
+					$contacts = array();
+					if ( ! empty( $shipping_phone ) && '-' !== $shipping_phone ) {
+						$contacts[] = $shipping_phone;
+					}
+					if ( ! empty( $alternate_phone ) && '-' !== $alternate_phone ) {
+						$already_present = false;
+						foreach ( $contacts as $c ) {
+							if ( false !== strpos( $c, $alternate_phone ) || false !== strpos( $alternate_phone, $c ) ) {
+								$already_present = true;
+								break;
+							}
+						}
+						if ( ! $already_present ) {
+							$contacts[] = $alternate_phone;
+						}
+					}
+					$receiver_contact = ! empty( $contacts ) ? implode( ', ', $contacts ) : '-';
 
 					$billing_address   = trim( $order->get_billing_address_1() . ' ' . $order->get_billing_address_2() );
 					$billing_city_val  = $order->get_billing_city();
@@ -729,8 +744,7 @@ class ANFOWO_CSV_Export {
 						$shipping_address,
 						$shipping_district,
 						$shipping_city,
-						$shipping_phone,
-						$alternate_phone,
+						$receiver_contact,
 						$cod_value,
 						$postal_code,
 						$email,
