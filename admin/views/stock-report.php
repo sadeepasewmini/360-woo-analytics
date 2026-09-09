@@ -267,6 +267,47 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 
 <script>
 (function($) {
+	// Calculate and update filter button counts (All Products, In Stock, Low Stock, Out of Stock) based on selected publisher
+	function updatePublisherMetrics() {
+		var selectedPub = ($('#anfowo-publisher-select').val() || 'all').toLowerCase().trim();
+
+		var pubCounts = {
+			all: 0,
+			instock: 0,
+			lowstock: 0,
+			outofstock: 0
+		};
+
+		$('#anfowo-stock-table tbody tr.anfowo-stock-row').each(function() {
+			var $row      = $(this);
+			var rowStatus = $row.data('status');
+			var rowPub    = ($row.data('publisher') || '').toString().toLowerCase();
+
+			var matchPub = true;
+			if (selectedPub && selectedPub !== 'all') {
+				var pubList = rowPub.split(',').map(function(item) { return item.trim(); });
+				matchPub = (pubList.indexOf(selectedPub) !== -1 || rowPub.indexOf(selectedPub) !== -1);
+			}
+
+			if (matchPub) {
+				pubCounts.all++;
+				if (rowStatus === 'instock') {
+					pubCounts.instock++;
+				} else if (rowStatus === 'lowstock') {
+					pubCounts.lowstock++;
+				} else if (rowStatus === 'outofstock') {
+					pubCounts.outofstock++;
+				}
+			}
+		});
+
+		// Update only the 4 Filter Button counts (All Products, In Stock, Low Stock, Out of Stock)
+		$('.anfowo-stock-filter-btn[data-filter="all"] span').text(pubCounts.all);
+		$('.anfowo-stock-filter-btn[data-filter="instock"] span').text(pubCounts.instock);
+		$('.anfowo-stock-filter-btn[data-filter="lowstock"] span').text(pubCounts.lowstock);
+		$('.anfowo-stock-filter-btn[data-filter="outofstock"] span').text(pubCounts.outofstock);
+	}
+
 	// Unified filter function for stock status, publisher, and instant search
 	function applyStockFilter() {
 		var activeStatus = $('.anfowo-stock-filter-btn.active').data('filter') || 'all';
@@ -344,12 +385,16 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 	});
 
 	// Publisher dropdown change
-	$(document).off('change', '#anfowo-publisher-select').on('change', '#anfowo-publisher-select', applyStockFilter);
+	$(document).off('change', '#anfowo-publisher-select').on('change', '#anfowo-publisher-select', function() {
+		updatePublisherMetrics();
+		applyStockFilter();
+	});
 
 	// Instant search input
 	$(document).off('input', '#anfowo-stock-search').on('input', '#anfowo-stock-search', applyStockFilter);
 
-	// Run initial filter on view load
+	// Run initial update and filter on view load
+	updatePublisherMetrics();
 	applyStockFilter();
 })(jQuery);
 </script>
