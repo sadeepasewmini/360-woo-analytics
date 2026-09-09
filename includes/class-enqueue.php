@@ -30,10 +30,25 @@ class ANFOWO_Enqueue {
 		$js_ver = file_exists( ANFOWO_PLUGIN_DIR . 'admin/assets/js/admin.js' ) ? filemtime( ANFOWO_PLUGIN_DIR . 'admin/assets/js/admin.js' ) : ANFOWO_VERSION;
 		wp_enqueue_script( 'anfowo-admin-script', ANFOWO_PLUGIN_URL . 'admin/assets/js/admin.js', array( 'jquery', 'anfowo-admin-charts' ), $js_ver, true );
 
-		// Localize for AJAX
+		// Localize for AJAX & UI
 		wp_localize_script( 'anfowo-admin-script', 'anfowoAdmin', array(
 			'ajax_url' => admin_url( 'admin-ajax.php' ),
 			'nonce'    => wp_create_nonce( 'anfowo_admin_nonce' ),
+			'i18n'     => array(
+				'showing'          => __( 'Showing', '360-analytics-for-woocommerce' ),
+				'to'               => __( 'to', '360-analytics-for-woocommerce' ),
+				'of'               => __( 'of', '360-analytics-for-woocommerce' ),
+				'entries'          => __( 'entries', '360-analytics-for-woocommerce' ),
+				/* translators: %s: total record count */
+				'filtered_from'    => __( '(filtered from %s total)', '360-analytics-for-woocommerce' ),
+				'rows_per_page'    => __( 'Rows per page:', '360-analytics-for-woocommerce' ),
+				'all'              => __( 'All', '360-analytics-for-woocommerce' ),
+				'first_page'       => __( 'First page', '360-analytics-for-woocommerce' ),
+				'previous_page'    => __( 'Previous page', '360-analytics-for-woocommerce' ),
+				'next_page'        => __( 'Next page', '360-analytics-for-woocommerce' ),
+				'last_page'        => __( 'Last page', '360-analytics-for-woocommerce' ),
+				'no_records_found' => __( 'No records found', '360-analytics-for-woocommerce' ),
+			),
 		) );
 	}
 }

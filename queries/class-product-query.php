@@ -161,8 +161,7 @@ class ANFOWO_Product_Query {
 			JOIN {$wpdb->posts} p ON p.ID = opl.product_id
 			$where
 			GROUP BY opl.product_id
-			ORDER BY revenue DESC
-			LIMIT 50";
+			ORDER BY revenue DESC";
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$results = $wpdb->get_results( $query, ARRAY_A );
@@ -171,13 +170,19 @@ class ANFOWO_Product_Query {
 		$revenue = array();
 		$quantity = array();
 
+		$chart_limit = 15;
+		$chart_count = 0;
+
 		foreach ( $results as &$row ) {
-			$labels[] = $row['name'];
-			$revenue[] = (float) $row['revenue'];
-			$quantity[] = (int) $row['items_sold'];
+			if ( $chart_count < $chart_limit ) {
+				$labels[] = $row['name'];
+				$revenue[] = (float) $row['revenue'];
+				$quantity[] = (int) $row['items_sold'];
+				$chart_count++;
+			}
 			$row['categories'] = wc_get_product_category_list( $row['product_id'] );
 		}
-		unset($row);
+		unset( $row );
 
 		return array(
 			'table' => $results,

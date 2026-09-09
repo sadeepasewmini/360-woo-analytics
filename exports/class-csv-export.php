@@ -768,92 +768,77 @@ class ANFOWO_CSV_Export {
 				$stock_status     = isset( $_GET['stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['stock_status'] ) ) : 'all';
 				$publisher_filter = isset( $_GET['publisher'] ) ? sanitize_text_field( wp_unslash( $_GET['publisher'] ) ) : 'all';
 
-				if ( 'publisher' === $stock_status ) {
-					$data[] = array(
-						'Product Name',
-						'Publisher',
-						'Price',
-						'Stock Status',
-					);
+				$data[] = array(
+					'Product',
+					'SKU',
+					'Publisher',
+					'Author',
+					'Translator',
+					'Price',
+					'Opening Stock',
+					'Stock Added',
+					'Sold',
+					'Returned',
+					'Damaged',
+					'Current Stock',
+					'Stock Value',
+					'Stock Status',
+					'Last Updated',
+				);
 
-					if ( ! empty( $report_data['table'] ) ) {
-						foreach ( $report_data['table'] as $row ) {
-							if ( 'all' !== $publisher_filter && ! empty( $publisher_filter ) ) {
-								$row_pub = strtolower( $row['publisher'] );
-								$pub_list = array_map( 'trim', explode( ',', $row_pub ) );
-								$filter_lower = strtolower( $publisher_filter );
-								if ( ! in_array( $filter_lower, $pub_list, true ) && false === strpos( $row_pub, $filter_lower ) ) {
-									continue;
-								}
-							}
-
-							$status_label = __( 'In Stock', '360-analytics-for-woocommerce' );
-							if ( 'lowstock' === $row['status'] ) {
-								$status_label = __( 'Low Stock', '360-analytics-for-woocommerce' );
-							} elseif ( 'outofstock' === $row['status'] ) {
-								$status_label = __( 'Out of Stock', '360-analytics-for-woocommerce' );
-							}
-
-							$data[] = array(
-								$row['name'],
-								$row['publisher'],
-								$row['price'],
-								$status_label,
-							);
+				if ( ! empty( $report_data['table'] ) ) {
+					foreach ( $report_data['table'] as $row ) {
+						// Apply stock status filter if specified
+						if ( 'all' !== $stock_status && ! empty( $stock_status ) && $row['status'] !== $stock_status ) {
+							continue;
 						}
-					}
-				} else {
-					$data[] = array(
-						'Product',
-						'SKU',
-						'Publisher',
-						'Author',
-						'Translator',
-						'Opening Stock',
-						'Stock Added',
-						'Sold',
-						'Returned',
-						'Damaged',
-						'Current Stock',
-						'Stock Value',
-						'Last Updated',
-					);
 
-					if ( ! empty( $report_data['table'] ) ) {
-						foreach ( $report_data['table'] as $row ) {
-							// Apply stock status filter if specified
-							if ( 'all' !== $stock_status && $row['status'] !== $stock_status ) {
+						// Apply publisher filter if specified
+						if ( 'all' !== $publisher_filter && ! empty( $publisher_filter ) ) {
+							$row_pub = strtolower( $row['publisher'] );
+							$pub_list = array_map( 'trim', explode( ',', $row_pub ) );
+							$filter_lower = strtolower( $publisher_filter );
+							if ( ! in_array( $filter_lower, $pub_list, true ) && false === strpos( $row_pub, $filter_lower ) ) {
 								continue;
 							}
-
-							$pid        = $row['id'];
-							$publisher  = self::get_product_terms_by_type( $pid, 'publisher' );
-							$author     = self::get_product_terms_by_type( $pid, 'author' );
-							$translator = self::get_product_terms_by_type( $pid, 'translator' );
-
-							$damaged     = 0; // Default
-							$stock_added = 0; // Default
-
-							$current_stock = $row['qty']; // $row['qty'] is the Ending Stock for the selected period
-							$stock_value   = $current_stock !== null ? ( $current_stock * (float) $row['price'] ) : 0.0;
-							$opening_stock = $row['opening_qty'] !== null ? $row['opening_qty'] : 'Unlimited';
-
-							$data[] = array(
-								$row['name'],
-								$row['sku'],
-								$publisher,
-								$author,
-								$translator,
-								$opening_stock,
-								$stock_added,
-								$row['sold_qty'],
-								$row['returned_qty'],
-								$damaged,
-								$current_stock !== null ? $current_stock : 'Unlimited',
-								$stock_value,
-								$row['last_updated'],
-							);
 						}
+
+						$pid        = $row['id'];
+						$publisher  = ! empty( $row['publisher'] ) ? $row['publisher'] : self::get_product_terms_by_type( $pid, 'publisher' );
+						$author     = self::get_product_terms_by_type( $pid, 'author' );
+						$translator = self::get_product_terms_by_type( $pid, 'translator' );
+
+						$damaged     = 0; // Default
+						$stock_added = 0; // Default
+
+						$current_stock = $row['qty']; // $row['qty'] is the Ending Stock for the selected period
+						$stock_value   = $current_stock !== null ? ( $current_stock * (float) $row['price'] ) : 0.0;
+						$opening_stock = $row['opening_qty'] !== null ? $row['opening_qty'] : 'Unlimited';
+
+						$status_label = __( 'In Stock', '360-analytics-for-woocommerce' );
+						if ( 'lowstock' === $row['status'] ) {
+							$status_label = __( 'Low Stock', '360-analytics-for-woocommerce' );
+						} elseif ( 'outofstock' === $row['status'] ) {
+							$status_label = __( 'Out of Stock', '360-analytics-for-woocommerce' );
+						}
+
+						$data[] = array(
+							$row['name'],
+							$row['sku'],
+							$publisher,
+							$author,
+							$translator,
+							$row['price'],
+							$opening_stock,
+							$stock_added,
+							$row['sold_qty'],
+							$row['returned_qty'],
+							$damaged,
+							$current_stock !== null ? $current_stock : 'Unlimited',
+							$stock_value,
+							$status_label,
+							$row['last_updated'],
+						);
 					}
 				}
 				break;
@@ -862,8 +847,16 @@ class ANFOWO_CSV_Export {
 		$filename = '360-analytics-' . $report . '-' . $period . '.csv';
 		if ( 'orders' === $report && isset( $_GET['status'] ) && 'all' !== $_GET['status'] ) {
 			$filename = '360-analytics-' . $report . '-' . sanitize_title( wp_unslash( $_GET['status'] ) ) . '-' . $period . '.csv';
-		} elseif ( 'stock' === $report && isset( $_GET['stock_status'] ) && 'all' !== $_GET['stock_status'] ) {
-			$filename = '360-analytics-' . $report . '-' . sanitize_title( wp_unslash( $_GET['stock_status'] ) ) . '-' . $period . '.csv';
+		} elseif ( 'stock' === $report ) {
+			$parts = array( '360-analytics', 'stock' );
+			if ( isset( $_GET['stock_status'] ) && 'all' !== $_GET['stock_status'] && ! empty( $_GET['stock_status'] ) ) {
+				$parts[] = sanitize_title( wp_unslash( $_GET['stock_status'] ) );
+			}
+			if ( isset( $_GET['publisher'] ) && 'all' !== $_GET['publisher'] && ! empty( $_GET['publisher'] ) ) {
+				$parts[] = sanitize_title( wp_unslash( $_GET['publisher'] ) );
+			}
+			$parts[]  = $period;
+			$filename = implode( '-', $parts ) . '.csv';
 		}
 
 		self::output_csv( $filename, $data );

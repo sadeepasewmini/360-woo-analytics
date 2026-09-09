@@ -63,7 +63,7 @@ $badge_map = array(
 				</div>
 			</div>
 			<div class="anfowo-card-value"><?php echo esc_html( number_format( $sdata['count'] ) ); ?></div>
-			<div style="font-size: 12px; color: var(--anfowo-text-muted); margin-top: 8px;">
+			<div class="anfowo-card-subtitle" style="font-size: 12px; color: var(--anfowo-text-muted); margin-top: 8px;">
 				<?php echo esc_html( ANFOWO_Helper::format_currency( $sdata['total'] ) ); ?>
 			</div>
 		</div>
@@ -198,7 +198,11 @@ $badge_map = array(
 
 		// Switch visible tables
 		$('.anfowo-status-group').css('display', 'none').removeClass('anfowo-group-active');
-		$('.anfowo-status-group[data-group="' + filter + '"]').css('display', 'block').addClass('anfowo-group-active');
+		var $activeGroup = $('.anfowo-status-group[data-group="' + filter + '"]');
+		$activeGroup.css('display', 'block').addClass('anfowo-group-active');
+		if (typeof window.initAllTablePaginations === 'function') {
+			window.initAllTablePaginations($activeGroup);
+		}
 		if (typeof window.adjustKpiFontSizes === 'function') {
 			window.adjustKpiFontSizes();
 		}

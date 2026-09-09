@@ -8,19 +8,19 @@ $summary            = $data['stock']['summary'] ?? array( 'instock' => 0, 'lowst
 $table_data         = $data['stock']['table'] ?? array();
 $publishers_summary = $data['stock']['publishers'] ?? array();
 
-// Group products by stock status
-$grouped = array(
-	'instock'    => array(),
-	'lowstock'   => array(),
-	'outofstock' => array(),
+// Group products count by stock status
+$grouped_counts = array(
+	'instock'    => 0,
+	'lowstock'   => 0,
+	'outofstock' => 0,
 );
 
 foreach ( $table_data as $row ) {
 	$status = $row['status'];
-	if ( isset( $grouped[ $status ] ) ) {
-		$grouped[ $status ][] = $row;
+	if ( isset( $grouped_counts[ $status ] ) ) {
+		$grouped_counts[ $status ]++;
 	} else {
-		$grouped[ $status ] = array( $row );
+		$grouped_counts[ $status ] = 1;
 	}
 }
 
@@ -111,7 +111,8 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 							<div class="breakdown-info">
 								<div class="breakdown-left">
 									<span class="breakdown-dot" style="background-color: <?php echo esc_attr( $meta['color'] ); ?>;"></span>
-									<span class="breakdown-name"><?php echo esc_html( $meta['label'] ); ?> (<?php echo esc_html( number_format_i18n( $meta['count'] ) ); ?>)</span>
+									<span class="breakdown-name"><?php echo esc_html( $meta['label'] ); ?></span>
+									<span class="breakdown-count">(<?php echo esc_html( number_format_i18n( $meta['count'] ) ); ?>)</span>
 								</div>
 								<div class="breakdown-right">
 									<span class="breakdown-badge" style="color: <?php echo esc_attr( $meta['color'] ); ?>; background-color: <?php echo esc_attr( $meta['color'] ); ?>18;">
@@ -132,51 +133,51 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 	</div>
 </div>
 
-<!-- Stock Filter Bar with Instant Live Search -->
+<!-- Combined Stock Filter Bar (Stock Type/Status + Publisher + Search) -->
 <div class="anfowo-stock-filter-bar" style="margin: 0 32px 0 32px; display: flex; gap: 12px; flex-wrap: wrap; background: #fff; padding: 12px 16px; border-radius: var(--anfowo-radius-lg); border: 1px solid var(--anfowo-border); box-shadow: var(--anfowo-shadow-sm); align-items: center; justify-content: space-between;">
+	<!-- Left Side: Stock Type / Status Buttons -->
 	<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
 		<button class="anfowo-stock-filter-btn active" data-filter="all" style="background: var(--anfowo-primary-light); color: var(--anfowo-primary); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
 			<?php esc_html_e( 'All Products', '360-analytics-for-woocommerce' ); ?>
-			<span style="background: rgba(79, 70, 229, 0.15); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700;"><?php echo esc_html( count( $table_data ) ); ?></span>
+			<span style="background: rgba(79, 70, 229, 0.15); color: var(--anfowo-primary); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700;"><?php echo esc_html( count( $table_data ) ); ?></span>
 		</button>
 
 		<button class="anfowo-stock-filter-btn" data-filter="instock" style="background: transparent; color: var(--anfowo-text-muted); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
 			<?php esc_html_e( 'In Stock', '360-analytics-for-woocommerce' ); ?>
-			<span style="background: rgba(0, 0, 0, 0.05); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( count( $grouped['instock'] ) ); ?></span>
+			<span style="background: rgba(0, 0, 0, 0.05); color: var(--anfowo-text-muted); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;"><?php echo esc_html( $grouped_counts['instock'] ); ?></span>
 		</button>
 
 		<button class="anfowo-stock-filter-btn" data-filter="lowstock" style="background: transparent; color: var(--anfowo-text-muted); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
 			<?php esc_html_e( 'Low Stock', '360-analytics-for-woocommerce' ); ?>
-			<span style="background: rgba(0, 0, 0, 0.05); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( count( $grouped['lowstock'] ) ); ?></span>
+			<span style="background: rgba(0, 0, 0, 0.05); color: var(--anfowo-text-muted); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;"><?php echo esc_html( $grouped_counts['lowstock'] ); ?></span>
 		</button>
 
 		<button class="anfowo-stock-filter-btn" data-filter="outofstock" style="background: transparent; color: var(--anfowo-text-muted); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
 			<?php esc_html_e( 'Out of Stock', '360-analytics-for-woocommerce' ); ?>
-			<span style="background: rgba(0, 0, 0, 0.05); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( count( $grouped['outofstock'] ) ); ?></span>
-		</button>
-
-		<button class="anfowo-stock-filter-btn" data-filter="publisher" style="background: transparent; color: var(--anfowo-text-muted); border: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-			<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-			<?php esc_html_e( 'Publisher', '360-analytics-for-woocommerce' ); ?>
-			<span style="background: rgba(0, 0, 0, 0.05); padding: 2px 8px; border-radius: 20px; font-size: 11px;"><?php echo esc_html( count( $publishers_summary ) ); ?></span>
+			<span style="background: rgba(0, 0, 0, 0.05); color: var(--anfowo-text-muted); padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;"><?php echo esc_html( $grouped_counts['outofstock'] ); ?></span>
 		</button>
 	</div>
 
-	<div style="display: flex; gap: 12px; align-items: center;">
-		<!-- Instant Product Search Box -->
-		<div style="position: relative; display: flex; align-items: center;">
-			<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position: absolute; left: 10px; color: var(--anfowo-text-muted);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-			<input type="text" id="anfowo-stock-search" placeholder="<?php esc_attr_e( 'Search product or SKU...', '360-analytics-for-woocommerce' ); ?>" style="padding: 7px 12px 7px 32px; border-radius: 8px; border: 1px solid var(--anfowo-border); font-size: 13px; outline: none; width: 220px; transition: border-color 0.2s;" />
-		</div>
-
-		<!-- Publisher Selector Dropdown (Shown when Publisher button is selected) -->
-		<div id="anfowo-publisher-filter-box" style="display: none; align-items: center; gap: 8px;">
-			<select id="anfowo-publisher-select" style="padding: 7px 12px; border-radius: 8px; border: 1px solid var(--anfowo-border); font-size: 13px; background: #fff; color: var(--anfowo-text-main); cursor: pointer; outline: none;">
+	<!-- Right Side: Publisher Selector & Live Search -->
+	<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+		<!-- Publisher Selector Dropdown (Always Available) -->
+		<div id="anfowo-publisher-filter-box" style="display: flex; align-items: center; gap: 8px;">
+			<label for="anfowo-publisher-select" style="font-size: 13px; font-weight: 600; color: var(--anfowo-text-muted); display: flex; align-items: center; gap: 6px;">
+				<svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+				<?php esc_html_e( 'Publisher:', '360-analytics-for-woocommerce' ); ?>
+			</label>
+			<select id="anfowo-publisher-select" style="padding: 7px 12px; border-radius: 8px; border: 1px solid var(--anfowo-border); font-size: 13px; background: #fff; color: var(--anfowo-text-main); cursor: pointer; outline: none; font-weight: 500;">
 				<option value="all"><?php esc_html_e( 'All Publishers', '360-analytics-for-woocommerce' ); ?> (<?php echo esc_html( count( $table_data ) ); ?>)</option>
 				<?php foreach ( $publishers_summary as $pub_name => $pub_count ) : ?>
 					<option value="<?php echo esc_attr( strtolower( $pub_name ) ); ?>"><?php echo esc_html( $pub_name ); ?> (<?php echo esc_html( $pub_count ); ?>)</option>
 				<?php endforeach; ?>
 			</select>
+		</div>
+
+		<!-- Instant Product Search Box -->
+		<div style="position: relative; display: flex; align-items: center;">
+			<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="position: absolute; left: 10px; color: var(--anfowo-text-muted);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+			<input type="text" id="anfowo-stock-search" placeholder="<?php esc_attr_e( 'Search product or SKU...', '360-analytics-for-woocommerce' ); ?>" style="padding: 7px 12px 7px 32px; border-radius: 8px; border: 1px solid var(--anfowo-border); font-size: 13px; outline: none; width: 220px; transition: border-color 0.2s;" />
 		</div>
 	</div>
 </div>
@@ -190,14 +191,12 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 			</div>
 		</div>
 	<?php else : ?>
-
-		<!-- All Products View -->
-		<div class="anfowo-content-table anfowo-stock-group anfowo-stock-group-active" data-group="all">
-			<table class="anfowo-data-table" id="anfowo-stock-table-all">
+		<div class="anfowo-content-table">
+			<table class="anfowo-data-table" id="anfowo-stock-table">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Product Name', '360-analytics-for-woocommerce' ); ?></th>
-						<th class="anfowo-col-publisher" style="display: none;"><?php esc_html_e( 'Publisher', '360-analytics-for-woocommerce' ); ?></th>
+						<th><?php esc_html_e( 'Publisher', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Price', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Opening Stock', '360-analytics-for-woocommerce' ); ?></th>
 						<th><?php esc_html_e( 'Sold', '360-analytics-for-woocommerce' ); ?></th>
@@ -218,7 +217,7 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 							$status_label = __( 'Out of Stock', '360-analytics-for-woocommerce' );
 						}
 					?>
-						<tr data-publisher="<?php echo esc_attr( strtolower( $row['publisher'] ) ); ?>" data-search="<?php echo esc_attr( strtolower( $row['name'] . ' ' . $row['sku'] . ' ' . $row['publisher'] ) ); ?>">
+						<tr class="anfowo-stock-row" data-status="<?php echo esc_attr( $row['status'] ); ?>" data-publisher="<?php echo esc_attr( strtolower( $row['publisher'] ) ); ?>" data-search="<?php echo esc_attr( strtolower( $row['name'] . ' ' . $row['sku'] . ' ' . $row['publisher'] ) ); ?>">
 							<td>
 								<a href="<?php echo esc_url( $row['edit_url'] ); ?>" target="_blank" style="font-weight: 600; color: var(--anfowo-primary); text-decoration: none;">
 									<?php echo esc_html( $row['name'] ); ?>
@@ -227,7 +226,11 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 									<?php esc_html_e( 'SKU:', '360-analytics-for-woocommerce' ); ?> <span style="font-family: monospace; font-weight: 600;"><?php echo esc_html( $row['sku'] ); ?></span>
 								</div>
 							</td>
-							<td class="anfowo-col-publisher" style="display: none; font-weight: 500; color: var(--anfowo-text-muted);"><?php echo esc_html( $row['publisher'] ); ?></td>
+							<td style="font-weight: 500; color: var(--anfowo-text-main);">
+								<span style="background: rgba(79, 70, 229, 0.08); color: var(--anfowo-primary); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block;">
+									<?php echo esc_html( $row['publisher'] ); ?>
+								</span>
+							</td>
 							<td style="font-weight: 600;"><?php echo esc_html( ANFOWO_Helper::format_currency( $row['price'] ) ); ?></td>
 							<td style="font-weight: 500; color: var(--anfowo-text-main);">
 								<?php echo $row['opening_qty'] !== null ? esc_html( number_format_i18n( $row['opening_qty'] ) ) : esc_html( '—' ); ?>
@@ -248,125 +251,78 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 							</td>
 						</tr>
 					<?php endforeach; ?>
+					<tr id="anfowo-stock-empty-row" style="display: none;">
+						<td colspan="8" style="text-align: center; padding: 48px; color: var(--anfowo-text-muted); font-size: 14px;">
+							<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+								<svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--anfowo-text-muted); opacity: 0.5;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+								<span><?php esc_html_e( 'No products found matching the selected stock status and publisher.', '360-analytics-for-woocommerce' ); ?></span>
+							</div>
+						</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
-
-		<!-- Status-specific Grouped Views -->
-		<?php foreach ( $grouped as $status_key => $status_products ) : ?>
-			<div class="anfowo-content-table anfowo-stock-group" data-group="<?php echo esc_attr( $status_key ); ?>" style="display: none;">
-				<table class="anfowo-data-table">
-				<thead>
-					<tr>
-						<th><?php esc_html_e( 'Product Name', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Price', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Opening Stock', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Sold', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Returned', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Ending Stock', '360-analytics-for-woocommerce' ); ?></th>
-						<th><?php esc_html_e( 'Stock Status', '360-analytics-for-woocommerce' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php if ( empty( $status_products ) ) : ?>
-						<tr>
-							<td colspan="7" class="anfowo-text-center" style="padding: 32px; color: var(--anfowo-text-muted);">
-								<?php esc_html_e( 'No products found with this status.', '360-analytics-for-woocommerce' ); ?>
-							</td>
-						</tr>
-					<?php else : ?>
-						<?php foreach ( $status_products as $row ) :
-							$badge_style  = 'background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.2);';
-							$status_label = __( 'In Stock', '360-analytics-for-woocommerce' );
-							if ( $row['status'] === 'lowstock' ) {
-								$badge_style  = 'background: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.2);';
-								$status_label = __( 'Low Stock', '360-analytics-for-woocommerce' );
-							} elseif ( $row['status'] === 'outofstock' ) {
-								$badge_style  = 'background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.2);';
-								$status_label = __( 'Out of Stock', '360-analytics-for-woocommerce' );
-							}
-						?>
-							<tr data-publisher="<?php echo esc_attr( strtolower( $row['publisher'] ) ); ?>" data-search="<?php echo esc_attr( strtolower( $row['name'] . ' ' . $row['sku'] . ' ' . $row['publisher'] ) ); ?>">
-								<td>
-									<a href="<?php echo esc_url( $row['edit_url'] ); ?>" target="_blank" style="font-weight: 600; color: var(--anfowo-primary); text-decoration: none;">
-										<?php echo esc_html( $row['name'] ); ?>
-									</a>
-									<div style="font-size: 12px; color: var(--anfowo-text-muted); margin-top: 2px;">
-										<?php esc_html_e( 'SKU:', '360-analytics-for-woocommerce' ); ?> <span style="font-family: monospace; font-weight: 600;"><?php echo esc_html( $row['sku'] ); ?></span>
-									</div>
-								</td>
-								<td style="font-weight: 600;"><?php echo esc_html( ANFOWO_Helper::format_currency( $row['price'] ) ); ?></td>
-								<td style="font-weight: 500; color: var(--anfowo-text-main);">
-									<?php echo $row['opening_qty'] !== null ? esc_html( number_format_i18n( $row['opening_qty'] ) ) : esc_html( '—' ); ?>
-								</td>
-								<td style="font-weight: 600; color: var(--anfowo-primary);">
-									<?php echo esc_html( number_format_i18n( $row['sold_qty'] ) ); ?>
-								</td>
-								<td style="font-weight: 500; color: var(--anfowo-text-muted);">
-									<?php echo esc_html( number_format_i18n( $row['returned_qty'] ) ); ?>
-								</td>
-								<td style="font-weight: 700; color: var(--anfowo-text-main);">
-									<?php echo $row['qty'] !== null ? esc_html( number_format_i18n( $row['qty'] ) ) : esc_html( '—' ); ?>
-								</td>
-								<td>
-									<span class="anfowo-badge" style="<?php echo esc_attr( $badge_style ); ?> font-weight: 600; padding: 4px 10px; border-radius: 6px; font-size: 12px; display: inline-block;">
-										<?php echo esc_html( $status_label ); ?>
-									</span>
-								</td>
-							</tr>
-						<?php endforeach; ?>
-					<?php endif; ?>
-				</tbody>
-			</table>
-			</div>
-		<?php endforeach; ?>
-
 	<?php endif; ?>
 </div>
 
 <script>
 (function($) {
-	// Single unified filter function for publisher dropdown and search query
+	// Unified filter function for stock status, publisher, and instant search
 	function applyStockFilter() {
-		var activeFilter = $('.anfowo-stock-filter-btn.active').data('filter');
-		var selectedPub  = $('#anfowo-publisher-select').val();
-		var query        = $('#anfowo-stock-search').val() ? $('#anfowo-stock-search').val().toLowerCase().trim() : '';
+		var activeStatus = $('.anfowo-stock-filter-btn.active').data('filter') || 'all';
+		var selectedPub  = ($('#anfowo-publisher-select').val() || 'all').toLowerCase().trim();
+		var query        = ($('#anfowo-stock-search').val() || '').toLowerCase().trim();
 
-		var $activeGroup = $('.anfowo-stock-group-active');
-		if (!$activeGroup.length) {
-			return;
-		}
+		var visibleCount = 0;
 
-		$activeGroup.find('tbody tr').each(function() {
-			var $row = $(this);
-			var showByPub = true;
-			var showBySearch = true;
+		$('#anfowo-stock-table tbody tr.anfowo-stock-row').each(function() {
+			var $row       = $(this);
+			var rowStatus  = $row.data('status');
+			var rowPub     = ($row.data('publisher') || '').toString().toLowerCase();
+			var searchData = ($row.data('search') || '').toString().toLowerCase();
 
-			if (activeFilter === 'publisher' && selectedPub && selectedPub !== 'all') {
-				var rowPub = $row.data('publisher') ? $row.data('publisher').toString().toLowerCase() : '';
+			// 1. Stock Status match
+			var matchStatus = (activeStatus === 'all' || rowStatus === activeStatus);
+
+			// 2. Publisher match
+			var matchPub = true;
+			if (selectedPub && selectedPub !== 'all') {
 				var pubList = rowPub.split(',').map(function(item) { return item.trim(); });
-				showByPub = (pubList.indexOf(selectedPub) !== -1 || rowPub.indexOf(selectedPub) !== -1);
+				matchPub = (pubList.indexOf(selectedPub) !== -1 || rowPub.indexOf(selectedPub) !== -1);
 			}
 
+			// 3. Search query match
+			var matchSearch = true;
 			if (query) {
-				var searchData = $row.data('search') ? $row.data('search').toString().toLowerCase() : '';
-				showBySearch = (searchData.indexOf(query) !== -1);
+				matchSearch = (searchData.indexOf(query) !== -1);
 			}
 
-			if (showByPub && showBySearch) {
-				$row.show();
+			if (matchStatus && matchPub && matchSearch) {
+				$row.removeClass('anfowo-row-filtered-out');
+				visibleCount++;
 			} else {
-				$row.hide();
+				$row.addClass('anfowo-row-filtered-out');
 			}
 		});
+
+		if (visibleCount === 0) {
+			$('#anfowo-stock-empty-row').show();
+		} else {
+			$('#anfowo-stock-empty-row').hide();
+		}
+
+		// Notify pagination engine to recalculate pages based on filtered rows
+		$('#anfowo-stock-table').trigger('anfowo:update-filter', [true]);
 	}
 
-	// Filter tab switching
-	$(document).off('click', '.anfowo-stock-filter-btn').on('click', '.anfowo-stock-filter-btn', function() {
-		$('.anfowo-stock-filter-btn').removeClass('active');
-		$(this).addClass('active');
+	// Ensure pagination is initialized on the stock table
+	if (typeof window.initTablePagination === 'function') {
+		window.initTablePagination($('#anfowo-stock-table'));
+	}
 
-		$('.anfowo-stock-filter-btn').css({
+	// Stock status button click
+	$(document).off('click', '.anfowo-stock-filter-btn').on('click', '.anfowo-stock-filter-btn', function() {
+		$('.anfowo-stock-filter-btn').removeClass('active').css({
 			'background': 'transparent',
 			'color': 'var(--anfowo-text-muted)',
 			'font-weight': '500'
@@ -374,8 +330,8 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 			'background': 'rgba(0, 0, 0, 0.05)',
 			'color': 'var(--anfowo-text-muted)'
 		});
-		
-		$(this).css({
+
+		$(this).addClass('active').css({
 			'background': 'var(--anfowo-primary-light)',
 			'color': 'var(--anfowo-primary)',
 			'font-weight': '600'
@@ -384,28 +340,16 @@ $total_products = $summary['instock'] + $summary['lowstock'] + $summary['outofst
 			'color': 'var(--anfowo-primary)'
 		});
 
-		var filter = $(this).data('filter');
-
-		if (filter === 'publisher') {
-			$('#anfowo-publisher-filter-box').css('display', 'flex');
-			$('.anfowo-stock-group').css('display', 'none').removeClass('anfowo-stock-group-active');
-			$('.anfowo-stock-group[data-group="all"]').css('display', 'block').addClass('anfowo-stock-group-active');
-			$('.anfowo-col-publisher').show();
-		} else {
-			$('#anfowo-publisher-filter-box').css('display', 'none');
-			$('.anfowo-col-publisher').hide();
-			$('.anfowo-stock-group').css('display', 'none').removeClass('anfowo-stock-group-active');
-			$('.anfowo-stock-group[data-group="' + filter + '"]').css('display', 'block').addClass('anfowo-stock-group-active');
-		}
-
 		applyStockFilter();
 	});
 
 	// Publisher dropdown change
 	$(document).off('change', '#anfowo-publisher-select').on('change', '#anfowo-publisher-select', applyStockFilter);
 
-	// Live Instant Product Search
+	// Instant search input
 	$(document).off('input', '#anfowo-stock-search').on('input', '#anfowo-stock-search', applyStockFilter);
 
+	// Run initial filter on view load
+	applyStockFilter();
 })(jQuery);
 </script>

@@ -68,10 +68,10 @@ if ( ! empty( $data['taxonomies']['table'] ) ) {
 				<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
 			</div>
 		</div>
-		<div class="anfowo-card-value">
-			<?php echo esc_html( $top_term_name ); ?>
+		<div class="anfowo-card-value" title="<?php echo esc_attr( $top_term_name ); ?>">
+			<span class="anfowo-card-value-text"><?php echo esc_html( $top_term_name ); ?></span>
 		</div>
-		<div class="anfowo-card-subtitle" style="font-size: 12px; color: var(--anfowo-text-muted); margin-top: 4px;">
+		<div class="anfowo-card-subtitle" title="<?php echo esc_attr( ANFOWO_Helper::format_currency( $top_term_revenue ) . ' ' . __( 'Revenue', '360-analytics-for-woocommerce' ) ); ?>">
 			<?php echo esc_html( ANFOWO_Helper::format_currency( $top_term_revenue ) ); ?> <?php esc_html_e( 'Revenue', '360-analytics-for-woocommerce' ); ?>
 		</div>
 	</div>
@@ -157,7 +157,7 @@ $taxonomies_list = array(
 </div>
 
 <div class="anfowo-content-table">
-	<table class="anfowo-data-table" id="anfowo-taxonomy-table">
+	<table class="anfowo-data-table<?php echo ( 'all' === $current_tax ) ? ' anfowo-no-paginate' : ''; ?>" id="anfowo-taxonomy-table"<?php echo ( 'all' === $current_tax ) ? ' data-no-paginate="true"' : ''; ?>>
 		<thead>
 			<tr>
 				<th><?php esc_html_e( 'Taxonomy Term', '360-analytics-for-woocommerce' ); ?></th>
